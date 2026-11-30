@@ -56,17 +56,20 @@ type ActionSetConsiderationReason string
 
 // The specific cause of a consideration. Named for the consequence, not for the source that reported it. The vocabulary grows when a change has a consequence none of these names.
 const (
-	ActionSetConsiderationReasonReplacesRunningVersion ActionSetConsiderationReason = "REPLACES_RUNNING_VERSION" // An upgrade or fix replaces the running version, restarting whatever uses it.
-	ActionSetConsiderationReasonRemovesSoftware        ActionSetConsiderationReason = "REMOVES_SOFTWARE"         // Removing software stops it, and anything depending on it.
-	ActionSetConsiderationReasonOsRestart              ActionSetConsiderationReason = "OS_RESTART"               // The asset's operating system has to restart to finish the change.
-	ActionSetConsiderationReasonDeletesFiles           ActionSetConsiderationReason = "DELETES_FILES"            // The change deletes files.
-	ActionSetConsiderationReasonTargetVersionUnknown   ActionSetConsiderationReason = "TARGET_VERSION_UNKNOWN"   // No target version is known, so the change installs the newest version the package manager offers. It may change nothing, and a finding closes only if that version is no longer affected.
-	ActionSetConsiderationReasonNoFixInSeries          ActionSetConsiderationReason = "NO_FIX_IN_SERIES"         // No version in the installed release series fixes these vulnerabilities, so the upgrade within the series leaves them open. Moving to another series is a different change.
-	ActionSetConsiderationReasonFixNotReleased         ActionSetConsiderationReason = "FIX_NOT_RELEASED"         // A version in the installed release series fixes these vulnerabilities, but the vendor has not released it yet, so the upgrade leaves them open until it ships.
-	ActionSetConsiderationReasonReleaseLinePastEol     ActionSetConsiderationReason = "RELEASE_LINE_PAST_EOL"    // The option's target line is past end of life, so the asset's "Past EOL" finding stays open after it lands (ADR-302). Used in `PlanFixOption.residual` only.
-	ActionSetConsiderationReasonReleaseLineEnding      ActionSetConsiderationReason = "RELEASE_LINE_ENDING"      // The option's line ends within the window plan mode starts recommending an upgrade in (90 days unless the catalog row sets another), so it gets no fixes after that (ADR-202611261638). Used in `PlanFixOption.residual` and `clears` only.
-	ActionSetConsiderationReasonIntroducedByTarget     ActionSetConsiderationReason = "INTRODUCED_BY_TARGET"     // A finding the option's target introduces that the asset does not have now (ADR-202611261638). Used in `PlanFixOption.adds` only.
-	ActionSetConsiderationReasonOther                  ActionSetConsiderationReason = "OTHER"                    // A consideration stored before its cause was named. Its `summary` is the stored sentence.
+	ActionSetConsiderationReasonReplacesRunningVersion    ActionSetConsiderationReason = "REPLACES_RUNNING_VERSION"    // An upgrade or fix replaces the running version, restarting whatever uses it.
+	ActionSetConsiderationReasonRemovesSoftware           ActionSetConsiderationReason = "REMOVES_SOFTWARE"            // Removing software stops it, and anything depending on it.
+	ActionSetConsiderationReasonOsRestart                 ActionSetConsiderationReason = "OS_RESTART"                  // The asset's operating system has to restart to finish the change.
+	ActionSetConsiderationReasonDeletesFiles              ActionSetConsiderationReason = "DELETES_FILES"               // The change deletes files.
+	ActionSetConsiderationReasonTargetVersionUnknown      ActionSetConsiderationReason = "TARGET_VERSION_UNKNOWN"      // No target version is known, so the change installs the newest version the package manager offers. It may change nothing, and a finding closes only if that version is no longer affected.
+	ActionSetConsiderationReasonNoFixInSeries             ActionSetConsiderationReason = "NO_FIX_IN_SERIES"            // No version in the installed release series fixes these vulnerabilities, so the upgrade within the series leaves them open. Moving to another series is a different change.
+	ActionSetConsiderationReasonFixNotReleased            ActionSetConsiderationReason = "FIX_NOT_RELEASED"            // A version in the installed release series fixes these vulnerabilities, but the vendor has not released it yet, so the upgrade leaves them open until it ships.
+	ActionSetConsiderationReasonReleaseLinePastEol        ActionSetConsiderationReason = "RELEASE_LINE_PAST_EOL"       // The option's target line is past end of life, so the asset's "Past EOL" finding stays open after it lands (ADR-302). Used in `PlanFixOption.residual` only.
+	ActionSetConsiderationReasonReleaseLineEnding         ActionSetConsiderationReason = "RELEASE_LINE_ENDING"         // The option's line ends within the window plan mode starts recommending an upgrade in (90 days unless the catalog row sets another), so it gets no fixes after that (ADR-202611261638). Used in `PlanFixOption.residual` and `clears` only.
+	ActionSetConsiderationReasonIntroducedByTarget        ActionSetConsiderationReason = "INTRODUCED_BY_TARGET"        // A finding the option's target introduces that the asset does not have now (ADR-202611261638). Used in `PlanFixOption.adds` only.
+	ActionSetConsiderationReasonNotASeparateFilesystem    ActionSetConsiderationReason = "NOT_A_SEPARATE_FILESYSTEM"   // The directory a check wants to be a filesystem of its own is a directory on another filesystem of the asset, the subject (ADR-202611270853 §8). Used in `PlanDecision.considerations` only.
+	ActionSetConsiderationReasonSeparateFilesystemPresent ActionSetConsiderationReason = "SEPARATE_FILESYSTEM_PRESENT" // The asset's last scan shows that directory mounted as a filesystem of its own, so the finding may be older than the scan. Used in `PlanDecision.considerations` only.
+	ActionSetConsiderationReasonStorageLayoutUnknown      ActionSetConsiderationReason = "STORAGE_LAYOUT_UNKNOWN"      // The asset's last scan recorded no mounted filesystem that holds that directory, so where it is stored is not known. Used in `PlanDecision.considerations` only.
+	ActionSetConsiderationReasonOther                     ActionSetConsiderationReason = "OTHER"                       // A consideration stored before its cause was named. Its `summary` is the stored sentence.
 )
 
 // ActionType represents action type used when triggering action on client integration.
@@ -222,6 +225,16 @@ const (
 	ActuatorWriteRequestStatePending  ActuatorWriteRequestState = "PENDING"  // Waiting for an org admin.
 	ActuatorWriteRequestStateApproved ActuatorWriteRequestState = "APPROVED" // Approved: an ALLOW grant was stored at the request's level.
 	ActuatorWriteRequestStateRejected ActuatorWriteRequestState = "REJECTED" // Rejected by an org admin. No grant was stored; the space may ask again.
+)
+
+// AdoptablePackageManager represents a package manager that could take over an install nobody manages. Not the remediation script `PackageManager`, which names the tools a fix script can call.
+type AdoptablePackageManager string
+
+// A package manager that could take over an install nobody manages. Not the remediation script `PackageManager`, which names the tools a fix script can call.
+const (
+	AdoptablePackageManagerWinget     AdoptablePackageManager = "WINGET"     // winget, on Windows.
+	AdoptablePackageManagerHomebrew   AdoptablePackageManager = "HOMEBREW"   // Homebrew, for a macOS application (a cask).
+	AdoptablePackageManagerChocolatey AdoptablePackageManager = "CHOCOLATEY" // Chocolatey, on Windows.
 )
 
 // AdvisoryPlatformFilter represents possible Advisory filters.
@@ -10928,7 +10941,7 @@ type PlanActionKind string
 const (
 	PlanActionKindRemediation PlanActionKind = "REMEDIATION" // Apply the change and the finding goes away — an RFC-232 ChangeSet of type `remediation`, which a governed component's removal also is.
 	PlanActionKindException   PlanActionKind = "EXCEPTION"   // Accept the finding instead of changing anything: running the step's phase applies an exception through the Exceptions system, and the Exceptions review decides whether it stands. Only findings can be excepted. The step's `exception` carries the decision.
-	PlanActionKindManual      PlanActionKind = "MANUAL"      // A fix no actuator can apply, which a person applies (ADR-226). Running the step's phase activates it and hands nothing to a delivery; a later scan that shows the finding closed completes it. Only created when the caller asks with `includeManualSteps`. The step's `manual` carries the instructions.
+	PlanActionKindManual      PlanActionKind = "MANUAL"      // A fix no actuator can apply, which a person applies (ADR-226). Running the step's phase activates it and hands nothing to a delivery; a later scan that shows the finding closed completes it. Created when the caller asks with `includeManualSteps`, and beside a step when a person picks its fix option whose delivery is MANUAL (source UPGRADE). The step's `manual` carries the instructions.
 )
 
 // PlanAssessmentMode represents whether createPlanV2 waits for the assessments of the plan's steps (ADR-408).
@@ -10938,6 +10951,17 @@ type PlanAssessmentMode string
 const (
 	PlanAssessmentModeAsync PlanAssessmentMode = "ASYNC" // Return as soon as the plan is stored. Steps that need an assessment are `ASSESSING`.
 	PlanAssessmentModeWait  PlanAssessmentMode = "WAIT"  // Wait until no step is `ASSESSING`, for at most 60 seconds, then return the plan as it is. Steps still open come back `ASSESSING` and finish in the background; a slow assessment is never an error.
+)
+
+// PlanCompletion represents how a plan came out once every phase ended (`Plan.completion`).
+type PlanCompletion string
+
+// How a plan came out once every phase ended (`Plan.completion`).
+const (
+	PlanCompletionConfirmed   PlanCompletion = "CONFIRMED"   // Every step settled well: a scan confirmed it, or it was not needed. Nothing waits.
+	PlanCompletionUnconfirmed PlanCompletion = "UNCONFIRMED" // Nothing failed, but a step still waits for a confirmation (a scan, a restart, a review, a person), or ran with no confirmation possible.
+	PlanCompletionPartial     PlanCompletion = "PARTIAL"     // Some steps did not take (errored, failed validation, declined, deferred, never dispatched, or left without an outcome when their phase was closed), and others did or may still.
+	PlanCompletionNone        PlanCompletion = "NONE"        // No step took, and none may still.
 )
 
 // PlanCreationBasis represents what a plan is made from, which decides the stages its creation goes through.
@@ -10995,26 +11019,26 @@ const (
 	PlanCreationRefKindSoftware  PlanCreationRefKind = "SOFTWARE"   // A piece of software or a component.
 )
 
-// PlanCreationStageKind represents one stage of a plan's creation, in the order they run.
+// PlanCreationStageKind represents one stage of a plan's creation. `PlanCreation.stages` lists them in the order they run; read the order from there, never from this enum's (RFC-233 § Creation progress, "Stage order").
 type PlanCreationStageKind string
 
-// One stage of a plan's creation, in the order they run.
+// One stage of a plan's creation. `PlanCreation.stages` lists them in the order they run; read the order from there, never from this enum's (RFC-233 § Creation progress, "Stage order").
 const (
-	PlanCreationStageKindQueued          PlanCreationStageKind = "QUEUED"            // Waiting for a slot: the server bounds how many plans it creates at once.
+	PlanCreationStageKindQueued          PlanCreationStageKind = "QUEUED"            // Waiting for a slot: the server bounds how many plans it creates at once, and how many of them one space runs. Counts, kept current while it waits: `ahead`, the plans queued before this one on the server creating it, and `aheadInSpace`, those of them in this plan's space.
 	PlanCreationStageKindInterpretPrompt PlanCreationStageKind = "INTERPRET_PROMPT"  // A model reads the prompt and decides what to change.
 	PlanCreationStageKindSelect          PlanCreationStageKind = "SELECT"            // Choosing the (asset, subject) pairs. Counts: `matched`, `planned`, `assets`, `subjects`.
 	PlanCreationStageKindResolveFixes    PlanCreationStageKind = "RESOLVE_FIXES"     // Resolving the change each pair needs, stored as an ActionSet. Counts over pairs; counts: `changes`, `noFix`, `assessing`.
 	PlanCreationStageKindActuators       PlanCreationStageKind = "ACTUATORS"         // Finding the actuator that delivers each change. Counts: `deliverable`, `undeliverable`.
 	PlanCreationStageKindSteps           PlanCreationStageKind = "STEPS"             // Turning the pairs into steps. Counts: `steps`, `groupSteps`, `manualSteps`, `assessingSteps`, `outOfScope`.
-	PlanCreationStageKindConsiderations  PlanCreationStageKind = "CONSIDERATIONS"    // What the changes ask operationally: reboots, restarts, what a removal leaves. Counts: `considerations`, `assets`.
-	PlanCreationStageKindExceptions      PlanCreationStageKind = "EXCEPTIONS"        // Proposing exceptions for what has no fix. Counts: `proposed`.
+	PlanCreationStageKindConsiderations  PlanCreationStageKind = "CONSIDERATIONS"    // What the changes ask operationally: reboots, restarts, what a removal leaves. Counts: `considerations`, and `assets`, the assets with at least one.
 	PlanCreationStageKindPhases          PlanCreationStageKind = "PHASES"            // Dividing the steps into phases. Counts: `phases`, `steps`.
+	PlanCreationStageKindExceptions      PlanCreationStageKind = "EXCEPTIONS"        // Proposing exceptions for what has no fix, over the phases. Counts: `proposed`.
 	PlanCreationStageKindImpact          PlanCreationStageKind = "IMPACT"            // Predicting what the plan does to the space. Counts: `resolvedFindings`, `affectedAssets`.
 	PlanCreationStageKindStore           PlanCreationStageKind = "STORE"             // Storing the plan.
-	PlanCreationStageKindAssessFixes     PlanCreationStageKind = "ASSESS_FIXES"      // Deciding repository fixes in the background (ADR-408). Counts: `assessing`, `ready`, `noFix`, `failed`. Read from the plan's steps.
-	PlanCreationStageKindChangePreviews  PlanCreationStageKind = "CHANGE_PREVIEWS"   // Dry-running repository changes (ADR-404). Counts: `pending`, `ready`, `failed`. Read from the plan's steps.
-	PlanCreationStageKindAiPhasePlanning PlanCreationStageKind = "AI_PHASE_PLANNING" // The AI planner dividing the plan again (ADR-409). Read from `phasePlanning`.
-	PlanCreationStageKindSummary         PlanCreationStageKind = "SUMMARY"           // Writing the plan's AI summaries. Read from `text`.
+	PlanCreationStageKindAssessFixes     PlanCreationStageKind = "ASSESS_FIXES"      // Deciding repository fixes in the background (ADR-408). Counts: `assessing`, `ready`, `noFix`, `failed`. Read from the plan's steps: it started when the first open assessment was asked for, and ended when the last one answered.
+	PlanCreationStageKindChangePreviews  PlanCreationStageKind = "CHANGE_PREVIEWS"   // Dry-running repository changes (ADR-404). Counts: `pending`, `ready`, `failed`. Read from the plan's steps: it started when the first open dry run was asked for, and ended when the last one reported.
+	PlanCreationStageKindAiPhasePlanning PlanCreationStageKind = "AI_PHASE_PLANNING" // The AI planner dividing the plan again (ADR-409). Read from `phasePlanning`: it started when the plan was stored, ended when planning did, and its `summary` is `phasePlanning.summary`.
+	PlanCreationStageKindSummary         PlanCreationStageKind = "SUMMARY"           // Writing the plan's AI summaries. Read from `summary`: it started when the summary being written was asked for, which every change that leaves the prose stale does again.
 )
 
 // PlanCreationStageState represents where one stage of a creation stands.
@@ -11038,6 +11062,16 @@ const (
 	PlanCreationStateDone          PlanCreationState = "DONE"            // The plan was resolved and holds its steps.
 	PlanCreationStateNothingToPlan PlanCreationState = "NOTHING_TO_PLAN" // The selection resolved no step. The plan stays an empty draft; `nothingToPlan` says why.
 	PlanCreationStateFailed        PlanCreationState = "FAILED"          // The creation failed, or the server creating it stopped. `failure` says why.
+)
+
+// PlanDecisionOutcome represents what answering a decision with an option puts into the plan.
+type PlanDecisionOutcome string
+
+// What answering a decision with an option puts into the plan.
+const (
+	PlanDecisionOutcomeAutomated PlanDecisionOutcome = "AUTOMATED" // A verified script the option names is delivered. No option offers it yet.
+	PlanDecisionOutcomeManual    PlanDecisionOutcome = "MANUAL"    // A MANUAL step: a person applies the remediation, and the next scan completes it (ADR-226).
+	PlanDecisionOutcomeException PlanDecisionOutcome = "EXCEPTION" // An exception step of the option's `exceptionKind`, with the answer's justification.
 )
 
 // PlanDeliveryBundleKind represents whether an asset's queued steps go out as one delivery (ADR-290 §3).
@@ -11066,6 +11100,7 @@ const (
 	PlanEditKindSplitPhase        PlanEditKind = "SPLIT_PHASE"        // Re-divided one phase by criteria or by axes.
 	PlanEditKindAddSteps          PlanEditKind = "ADD_STEPS"          // Added findings, governed components or software.
 	PlanEditKindSetAction         PlanEditKind = "SET_ACTION"         // Changed what steps do: an exception, or a remediation again or to another target.
+	PlanEditKindAnswerDecision    PlanEditKind = "ANSWER_DECISION"    // Answered one of the plan's decisions (ADR-202611270853).
 	PlanEditKindRevert            PlanEditKind = "REVERT"             // Restored the plan as it was after an earlier revision: a revert, an undo or a redo.
 	PlanEditKindExpire            PlanEditKind = "EXPIRE"             // The draft expired, and the re-opened plan went back to the state it was finalized in.
 )
@@ -11169,6 +11204,16 @@ type PlanFindingKind string
 const (
 	PlanFindingKindCve   PlanFindingKind = "CVE"   // A vulnerability finding: a CVE or an advisory.
 	PlanFindingKindCheck PlanFindingKind = "CHECK" // A failing check.
+)
+
+// PlanFixDelivery represents how a fix option reaches the asset (ADR-202611261638 §1.1).
+type PlanFixDelivery string
+
+// How a fix option reaches the asset (ADR-202611261638 §1.1).
+const (
+	PlanFixDeliveryAutomated   PlanFixDelivery = "AUTOMATED"   // A route renders the option, and running the step's phase delivers it.
+	PlanFixDeliveryManual      PlanFixDelivery = "MANUAL"      // No route renders it, and a person applies it (ADR-226): picking it confirms the upgrade, keeps the step's change in force, and adds a MANUAL step with source UPGRADE for the findings only the upgrade closes, which a later scan that shows them closed completes.
+	PlanFixDeliveryUnavailable PlanFixDelivery = "UNAVAILABLE" // It cannot be applied at all; unavailableReason says why.
 )
 
 // PlanFixNetEffect represents how a fix option compares with the option in force (ADR-202611261638 §1.1).
@@ -11301,7 +11346,8 @@ const (
 	PlanOutcomeBucketRemovedNotApplicable     PlanOutcomeBucket = "REMOVED_NOT_APPLICABLE"     // Removed from scope: the action no longer applies to this target.
 	PlanOutcomeBucketNeverDispatched          PlanOutcomeBucket = "NEVER_DISPATCHED"           // Never handed to an executor.
 	PlanOutcomeBucketExecutedDeferred         PlanOutcomeBucket = "EXECUTED_DEFERRED"          // Ran, and changed nothing: the software was in use and the run's `inUse` did not allow closing it (ADR-171). Retry it with `runPlanRemainder(retry: [EXECUTED_DEFERRED])` and `QUIT` or `FORCE_QUIT`. Returned on reads: an `ActionStep.outcome` reports such a step as `EXECUTED_DEFERRED`, no longer as `EXECUTED`, and `PlanOutcomeDistribution.executedDeferred` counts it.
-	PlanOutcomeBucketExecutedDeclined         PlanOutcomeBucket = "EXECUTED_DECLINED"          // Ran as far as a proposal, and a person declined it: a pull request closed without merging (ADR-333). Needs a person: a plain retry does not re-run it. Not returned on reads yet: an `ActionStep.outcome` reports such a step as `EXECUTED`, and `PlanOutcomeDistribution.executedDeclined` counts it within `executed`.
+	PlanOutcomeBucketExecutedDeclined         PlanOutcomeBucket = "EXECUTED_DECLINED"          // Ran as far as a proposal, and a person declined it: a pull request closed without merging (ADR-333). Needs a person: a plain retry does not re-run it.
+	PlanOutcomeBucketExecutedRestartPending   PlanOutcomeBucket = "EXECUTED_RESTART_PENDING"   // Ran, and the fix takes effect only after a restart that has not been observed yet (ADR-223, ADR-353 Rule 3). `ActionStep.restart` says which restart.
 )
 
 // PlanPhasePlanningState represents where the AI planner's division of a plan stands.
@@ -11441,7 +11487,7 @@ const (
 	PlanStepExecutionDelivered     PlanStepExecution = "DELIVERED"      // The change reached the target and ran, whatever the script reported.
 	PlanStepExecutionNotDelivered  PlanStepExecution = "NOT_DELIVERED"  // It never ran: a channel or dispatch failure, a missing script or group, an unreachable device, or no evidence of a run.
 	PlanStepExecutionDeferred      PlanStepExecution = "DEFERRED"       // It ran and changed nothing because the software was in use (ADR-171).
-	PlanStepExecutionDeclined      PlanStepExecution = "DECLINED"       // The change was proposed and a person declined it: a pull request closed without merging (ADR-333). Not returned on reads yet: such a step reads as `DELIVERED`, and its outcome detail says who declined it.
+	PlanStepExecutionDeclined      PlanStepExecution = "DECLINED"       // The change was proposed and a person declined it: a pull request closed without merging (ADR-333). Its outcome detail says who declined it.
 )
 
 // PlanStepManualSource represents where a manual step's instructions come from.
@@ -11452,6 +11498,7 @@ const (
 	PlanStepManualSourceAdvisory    PlanStepManualSource = "ADVISORY"     // The advisory's own guidance: no stored change exists for the fix.
 	PlanStepManualSourceAuthored    PlanStepManualSource = "AUTHORED"     // An authored remediation: a stored change whose mechanisms are all manual.
 	PlanStepManualSourceSelfApplied PlanStepManualSource = "SELF_APPLIED" // A self-applied fix (ADR-290 §8): a stored change an actuator could carry, but no actuator covers this asset. `export` is the script to run; a scan completes the step. Only created when the caller asks with `includeSelfApplied`.
+	PlanStepManualSourceUpgrade     PlanStepManualSource = "UPGRADE"      // An upgrade to another release line that no route delivers (ADR-202611261638 §4.2): a person picked the fix option whose delivery is MANUAL, which confirms it. The step sits beside the step it was picked on, whose change (the update) stays in force; its findingMrns are the findings only the upgrade closes. The instructions are rendered from that option and the catalog: the target line and version, where the vendor publishes it, what to back up first and how to verify. The step's fixOptions list the change's options with the picked one selected: picking another MANUAL line replaces this step, and picking the option in force removes it.
 )
 
 // PlanStepRestart represents whether an ActionStep's fix still waits for a restart before it takes effect (ADR-223).
@@ -11534,6 +11581,24 @@ type PlanVersionPolicy string
 const (
 	PlanVersionPolicyLatest PlanVersionPolicy = "LATEST" // The newest release of the installed series, never below the minimum version. The default.
 	PlanVersionPolicyExact  PlanVersionPolicy = "EXACT"  // The minimum version itself: a pinned plan, or an installer that only fetches a named version.
+)
+
+// PlanWaitKind represents what a running step waits for (ADR-353). A step waits for at most one of these at a time; the rest of its waits come after.
+type PlanWaitKind string
+
+// What a running step waits for (ADR-353). A step waits for at most one of these at a time; the rest of its waits come after.
+const (
+	PlanWaitKindPreviousPhase       PlanWaitKind = "PREVIOUS_PHASE"       // The phase starts after another phase (`PlanPhase.startsAfter`) that has not ended.
+	PlanWaitKindScheduledStart      PlanWaitKind = "SCHEDULED_START"      // The phase's scheduled start. `nextAt` is the start.
+	PlanWaitKindMaintenanceWindow   PlanWaitKind = "MAINTENANCE_WINDOW"   // The asset's maintenance window is closed, or could not be read. `nextAt` is its next opening; the step's `hold` says which.
+	PlanWaitKindActuatorUnavailable PlanWaitKind = "ACTUATOR_UNAVAILABLE" // The actuator takes no deliveries now: its integration is paused, or remediation is not enabled for it.
+	PlanWaitKindDeliveryInFlight    PlanWaitKind = "DELIVERY_IN_FLIGHT"   // Another delivery to the same asset has not ended.
+	PlanWaitKindDelivery            PlanWaitKind = "DELIVERY"             // Queued for its delivery, or handed to it, and the delivery has not ended.
+	PlanWaitKindReview              PlanWaitKind = "REVIEW"               // An open pull request waits for its review. Bound: the route's own review wait, 720 hours on GitHub and 72 on a simulated repository.
+	PlanWaitKindPerson              PlanWaitKind = "PERSON"               // A person's work: an active manual step, or a pull request that conflicts with its base and must be fixed before it can be merged. No bound.
+	PlanWaitKindReboot              PlanWaitKind = "REBOOT"               // A reboot the change needs. Bound: 7 days under the reboot policy `NONE`, the grace period and 24 hours under `GRACE`.
+	PlanWaitKindServiceRestart      PlanWaitKind = "SERVICE_RESTART"      // A service restart the change needs; never shown as a reboot. Bound as `REBOOT`.
+	PlanWaitKindScan                PlanWaitKind = "SCAN"                 // The confirmation scan that decides the step's validation; after a restart, the scan after the restart. Bound: 24 hours.
 )
 
 // PlatformKind represents platform kind.
@@ -12218,6 +12283,17 @@ const (
 	UIPageAttackSurface                 UIPage = "ATTACK_SURFACE"                  // External attack surface dashboard (organization- or space-scoped).
 	UIPageAttackSurfaceAsset            UIPage = "ATTACK_SURFACE_ASSET"            // Attack surface discovered-asset (domain) detail page.
 	UIPageAttackSurfaceAssetCategory    UIPage = "ATTACK_SURFACE_ASSET_CATEGORY"   // Attack surface asset category detail page (exposed hosts + checks).
+)
+
+// UpdatedBy represents who keeps an installed package current. Computed on read from where the scan says the package came from and what the product catalog knows about the product. An unknown answer is null, never UNMANAGED. The set grows additively; a client must treat a value it does not know as unknown.
+type UpdatedBy string
+
+// Who keeps an installed package current. Computed on read from where the scan says the package came from and what the product catalog knows about the product. An unknown answer is null, never UNMANAGED. The set grows additively; a client must treat a value it does not know as unknown.
+const (
+	UpdatedByOs             UpdatedBy = "OS"              // The operating system vendor ships it and updates it with the OS.
+	UpdatedByPackageManager UpdatedBy = "PACKAGE_MANAGER" // A package manager or store installed it and updates it when it runs.
+	UpdatedByVendorUpdater  UpdatedBy = "VENDOR_UPDATER"  // Installed by hand, but the product updates itself or Microsoft Update services it.
+	UpdatedByUnmanaged      UpdatedBy = "UNMANAGED"       // Installed by hand and nothing updates it.
 )
 
 // UserErrorCode represents machine-readable error codes returned in mutation payloads. Extend this enum (never re-use a value) when introducing a new error class — clients switch on it.
