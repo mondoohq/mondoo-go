@@ -393,6 +393,47 @@ const (
 	AggregateScoreTypeOther             AggregateScoreType = "OTHER"
 )
 
+// AnnotationDefinitionSource represents where an annotation definition comes from.
+type AnnotationDefinitionSource string
+
+// Where an annotation definition comes from.
+const (
+	AnnotationDefinitionSourceSystem       AnnotationDefinitionSource = "SYSTEM"       // A key the Mondoo platform writes itself. Always allowed and not editable.
+	AnnotationDefinitionSourcePlatform     AnnotationDefinitionSource = "PLATFORM"     // Defined for the platform. Applies to every organization.
+	AnnotationDefinitionSourceOrganization AnnotationDefinitionSource = "ORGANIZATION" // Defined for an organization. Applies to every space in it.
+)
+
+// AnnotationEnforcementMode represents what happens to an annotation the definitions do not allow: a key that is not defined, or a value a definition does not list. Once the platform or the organization defines a key, a key that is not defined is a violation; with no definitions nothing is checked. Where the platform and an organization both set a mode, the stricter one applies.
+type AnnotationEnforcementMode string
+
+// What happens to an annotation the definitions do not allow: a key that is not defined, or a value a definition does not list. Once the platform or the organization defines a key, a key that is not defined is a violation; with no definitions nothing is checked. Where the platform and an organization both set a mode, the stricter one applies.
+const (
+	AnnotationEnforcementModeOff  AnnotationEnforcementMode = "OFF"  // Nothing is checked. The default.
+	AnnotationEnforcementModeWarn AnnotationEnforcementMode = "WARN" // The annotation is stored as sent and the violation is recorded.
+	AnnotationEnforcementModeDrop AnnotationEnforcementMode = "DROP" // A scan stores the asset without the annotation, and cnspec warns. A direct write is refused.
+	AnnotationEnforcementModeFail AnnotationEnforcementMode = "FAIL" // A scan fails, and a direct write is refused.
+)
+
+// AnnotationViolationKind represents which rule an annotation breaks.
+type AnnotationViolationKind string
+
+// Which rule an annotation breaks.
+const (
+	AnnotationViolationKindValueNotAllowed AnnotationViolationKind = "VALUE_NOT_ALLOWED" // The key is defined and the value is not one of its allowed values.
+	AnnotationViolationKindKeyNotDefined   AnnotationViolationKind = "KEY_NOT_DEFINED"   // The key is not defined, and the platform or the organization defines keys.
+)
+
+// AnnotationViolationOutcome represents what the write did with an annotation the definitions do not allow.
+type AnnotationViolationOutcome string
+
+// What the write did with an annotation the definitions do not allow.
+const (
+	AnnotationViolationOutcomeStored  AnnotationViolationOutcome = "STORED"  // Stored as sent (WARN).
+	AnnotationViolationOutcomeDropped AnnotationViolationOutcome = "DROPPED" // Left out of a scan; the asset was stored without it (DROP).
+	AnnotationViolationOutcomeFailed  AnnotationViolationOutcome = "FAILED"  // The scan failed (FAIL).
+	AnnotationViolationOutcomeRefused AnnotationViolationOutcome = "REFUSED" // A direct write was refused (DROP or FAIL).
+)
+
 // ApplyRemediationStatus represents what happened when a fix was routed to an actuator.
 type ApplyRemediationStatus string
 
@@ -11350,6 +11391,27 @@ const (
 	PlanOutcomeBucketExecutedRestartPending   PlanOutcomeBucket = "EXECUTED_RESTART_PENDING"   // Ran, and the fix takes effect only after a restart that has not been observed yet (ADR-223, ADR-353 Rule 3). `ActionStep.restart` says which restart.
 )
 
+// PlanPhaseAutoAdvanceState represents where the automatic start of the phase after this one stands.
+type PlanPhaseAutoAdvanceState string
+
+// Where the automatic start of the phase after this one stands.
+const (
+	PlanPhaseAutoAdvanceStateDue      PlanPhaseAutoAdvanceState = "DUE"      // This phase validated. The next phase is about to start by itself.
+	PlanPhaseAutoAdvanceStateAdvanced PlanPhaseAutoAdvanceState = "ADVANCED" // The next phase started by itself after this phase validated.
+	PlanPhaseAutoAdvanceStateStopped  PlanPhaseAutoAdvanceState = "STOPPED"  // The next phase did not start by itself and waits for a person: stopReason says why.
+)
+
+// PlanPhaseAutoAdvanceStopReason represents why the phase after this one did not start by itself.
+type PlanPhaseAutoAdvanceStopReason string
+
+// Why the phase after this one did not start by itself.
+const (
+	PlanPhaseAutoAdvanceStopReasonValidationFailed PlanPhaseAutoAdvanceStopReason = "VALIDATION_FAILED" // A step of this phase did not validate: it failed validation, could not be delivered, was deferred or declined, could not be validated, or was not handed over. stepIndexes names the steps.
+	PlanPhaseAutoAdvanceStopReasonRefused          PlanPhaseAutoAdvanceStopReason = "REFUSED"           // The next phase could not start as the person whose run prepared it: that person no longer holds a permission the run needs, the phase could not be judged when it was prepared, or its run was refused.
+	PlanPhaseAutoAdvanceStopReasonPaused           PlanPhaseAutoAdvanceStopReason = "PAUSED"            // The plan's automatic advance is off (Plan.autoAdvance).
+	PlanPhaseAutoAdvanceStopReasonNotPrepared      PlanPhaseAutoAdvanceStopReason = "NOT_PREPARED"      // No run prepared the next phase to start by itself (the earlier phase ran while the automatic advance was off, or on a server without it), or it was prepared more than 30 days ago.
+)
+
 // PlanPhasePlanningState represents where the AI planner's division of a plan stands.
 type PlanPhasePlanningState string
 
@@ -11409,6 +11471,8 @@ const (
 	PlanPhaseTransitionKindScheduled           PlanPhaseTransitionKind = "SCHEDULED"             // A person scheduled the phase (schedulePlan): its judged steps wait for its start.
 	PlanPhaseTransitionKindUnscheduled         PlanPhaseTransitionKind = "UNSCHEDULED"           // A person took the phase's schedule back (unschedulePlan) before its start.
 	PlanPhaseTransitionKindRunnerNotAuthorized PlanPhaseTransitionKind = "RUNNER_NOT_AUTHORIZED" // Held steps were not handed over: the identity that ran the phase no longer holds the authority the run needed.
+	PlanPhaseTransitionKindAutoAdvanced        PlanPhaseTransitionKind = "AUTO_ADVANCED"         // The phase started by itself after the phase before it validated, as the identity in by.
+	PlanPhaseTransitionKindAutoAdvanceStopped  PlanPhaseTransitionKind = "AUTO_ADVANCE_STOPPED"  // The next phase did not start by itself after this phase landed; figures says why.
 )
 
 // PlanPlannerChoice represents who divides a plan's steps into phases (RFC-233 slice 1f).
