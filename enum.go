@@ -2047,6 +2047,7 @@ const (
 	FleetScanHostReasonNoResult            FleetScanHostReason = "NO_RESULT"            // The management system started the run on the device, but returned no result to read (no task to follow, or a task that could not be read). Failed; what happened on the device is unknown.
 	FleetScanHostReasonPolicyRefused       FleetScanHostReason = "POLICY_REFUSED"       // The management system's policy for the device refused the run (CrowdStrike: the RTR Response Policy does not allow custom scripts). Failed; fix the policy in the management system.
 	FleetScanHostReasonNoRoutingRule       FleetScanHostReason = "NO_ROUTING_RULE"      // An organization-scoped scan reached the host, but no asset routing rule of the organization matched it, so its asset was not assigned to a space. Failed; add a routing rule that matches the host.
+	FleetScanHostReasonClockAhead          FleetScanHostReason = "CLOCK_AHEAD"          // cnspec ran on the device, but Mondoo refused its credentials because the device clock is ahead of the server by more than the tolerance. Failed; correct the device time.
 )
 
 // FleetScanHostStatus represents bootstrap status on a single endpoint. PENDING — device received the policy but hasn't finished running it. SUCCESS — bootstrap script exited cleanly. TIMEOUT — bootstrap exceeded its budget without finishing. ERROR — bootstrap returned a non-zero exit code. SKIPPED — host wasn't targeted (unsupported platform, offline beyond window).
