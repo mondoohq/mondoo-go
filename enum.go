@@ -11071,7 +11071,7 @@ const (
 	PlanCreationStageKindSelect          PlanCreationStageKind = "SELECT"            // Choosing the (asset, subject) pairs. Counts: `matched`, `planned`, `assets`, `subjects`.
 	PlanCreationStageKindResolveFixes    PlanCreationStageKind = "RESOLVE_FIXES"     // Resolving the change each pair needs, stored as an ActionSet. Counts over pairs; counts: `changes`, `noFix`, `assessing`.
 	PlanCreationStageKindActuators       PlanCreationStageKind = "ACTUATORS"         // Finding the actuator that delivers each change. Counts: `deliverable`, `undeliverable`.
-	PlanCreationStageKindSteps           PlanCreationStageKind = "STEPS"             // Turning the pairs into steps. Counts: `steps`, `groupSteps`, `manualSteps`, `assessingSteps`, `outOfScope`.
+	PlanCreationStageKindSteps           PlanCreationStageKind = "STEPS"             // Turning the pairs into steps. Counts: `steps`, `groupSteps`, `manualSteps`, `assessingSteps`, `outOfScope`, and `offeredManualSteps`, the manual fixes offered and not put into the plan.
 	PlanCreationStageKindConsiderations  PlanCreationStageKind = "CONSIDERATIONS"    // What the changes ask operationally: reboots, restarts, what a removal leaves. Counts: `considerations`, and `assets`, the assets with at least one.
 	PlanCreationStageKindPhases          PlanCreationStageKind = "PHASES"            // Dividing the steps into phases. Counts: `phases`, `steps`.
 	PlanCreationStageKindExceptions      PlanCreationStageKind = "EXCEPTIONS"        // Proposing exceptions for what has no fix, over the phases. Counts: `proposed`.
@@ -11116,6 +11116,15 @@ const (
 	PlanDecisionOutcomeException PlanDecisionOutcome = "EXCEPTION" // An exception step of the option's `exceptionKind`, with the answer's justification.
 )
 
+// PlanDecisionPrefillSource represents where a pre-filled value came from.
+type PlanDecisionPrefillSource string
+
+// Where a pre-filled value came from.
+const (
+	PlanDecisionPrefillSourceAssetOverride PlanDecisionPrefillSource = "ASSET_OVERRIDE" // The asset's own override of the property, set by someone with policy-edit rights.
+	PlanDecisionPrefillSourceLinkedAnswer  PlanDecisionPrefillSource = "LINKED_ANSWER"  // The answer of a linked decision on the asset that asks for the same property.
+)
+
 // PlanDeliveryBundleKind represents whether an asset's queued steps go out as one delivery (ADR-290 §3).
 type PlanDeliveryBundleKind string
 
@@ -11130,21 +11139,24 @@ type PlanEditKind string
 
 // What a hand edit did.
 const (
-	PlanEditKindRemoveSteps       PlanEditKind = "REMOVE_STEPS"       // Took steps out of the plan.
-	PlanEditKindRestoreSteps      PlanEditKind = "RESTORE_STEPS"      // Put removed steps back.
-	PlanEditKindMoveSteps         PlanEditKind = "MOVE_STEPS"         // Moved steps between phases.
-	PlanEditKindAddPhase          PlanEditKind = "ADD_PHASE"          // Added a phase.
-	PlanEditKindRemovePhase       PlanEditKind = "REMOVE_PHASE"       // Removed a phase, moving its content to another.
-	PlanEditKindUpdatePhase       PlanEditKind = "UPDATE_PHASE"       // Changed a phase's title or description.
-	PlanEditKindReorderPhases     PlanEditKind = "REORDER_PHASES"     // Changed the order of the phases.
-	PlanEditKindUpdatePlan        PlanEditKind = "UPDATE_PLAN"        // Changed the plan's own title or description.
-	PlanEditKindRestructurePhases PlanEditKind = "RESTRUCTURE_PHASES" // Re-divided the editable phases by criteria.
-	PlanEditKindSplitPhase        PlanEditKind = "SPLIT_PHASE"        // Re-divided one phase by criteria or by axes.
-	PlanEditKindAddSteps          PlanEditKind = "ADD_STEPS"          // Added findings, governed components or software.
-	PlanEditKindSetAction         PlanEditKind = "SET_ACTION"         // Changed what steps do: an exception, or a remediation again or to another target.
-	PlanEditKindAnswerDecision    PlanEditKind = "ANSWER_DECISION"    // Answered one of the plan's decisions (ADR-202611270853).
-	PlanEditKindRevert            PlanEditKind = "REVERT"             // Restored the plan as it was after an earlier revision: a revert, an undo or a redo.
-	PlanEditKindExpire            PlanEditKind = "EXPIRE"             // The draft expired, and the re-opened plan went back to the state it was finalized in.
+	PlanEditKindRemoveSteps               PlanEditKind = "REMOVE_STEPS"                // Took steps out of the plan.
+	PlanEditKindRestoreSteps              PlanEditKind = "RESTORE_STEPS"               // Put removed steps back.
+	PlanEditKindMoveSteps                 PlanEditKind = "MOVE_STEPS"                  // Moved steps between phases.
+	PlanEditKindAddPhase                  PlanEditKind = "ADD_PHASE"                   // Added a phase.
+	PlanEditKindRemovePhase               PlanEditKind = "REMOVE_PHASE"                // Removed a phase, moving its content to another.
+	PlanEditKindUpdatePhase               PlanEditKind = "UPDATE_PHASE"                // Changed a phase's title or description.
+	PlanEditKindReorderPhases             PlanEditKind = "REORDER_PHASES"              // Changed the order of the phases.
+	PlanEditKindUpdatePlan                PlanEditKind = "UPDATE_PLAN"                 // Changed the plan's own title or description.
+	PlanEditKindRestructurePhases         PlanEditKind = "RESTRUCTURE_PHASES"          // Re-divided the editable phases by criteria.
+	PlanEditKindSplitPhase                PlanEditKind = "SPLIT_PHASE"                 // Re-divided one phase by criteria or by axes.
+	PlanEditKindAddSteps                  PlanEditKind = "ADD_STEPS"                   // Added findings, governed components or software.
+	PlanEditKindSetAction                 PlanEditKind = "SET_ACTION"                  // Changed what steps do: an exception, or a remediation again or to another target.
+	PlanEditKindAnswerDecision            PlanEditKind = "ANSWER_DECISION"             // Answered one of the plan's decisions (ADR-202611270853).
+	PlanEditKindAddManualSteps            PlanEditKind = "ADD_MANUAL_STEPS"            // Added manual fixes the plan offered to a phase.
+	PlanEditKindRemoveManualSteps         PlanEditKind = "REMOVE_MANUAL_STEPS"         // Took manual steps out of the plan and offered them again.
+	PlanEditKindRevert                    PlanEditKind = "REVERT"                      // Restored the plan as it was after an earlier revision: a revert, an undo or a redo.
+	PlanEditKindExpire                    PlanEditKind = "EXPIRE"                      // The draft expired, and the re-opened plan went back to the state it was finalized in.
+	PlanEditKindAnswerServiceInterruption PlanEditKind = "ANSWER_SERVICE_INTERRUPTION" // Answered whether a phase may stop the services its steps restart.
 )
 
 // PlanExceptionGround represents why accepting a finding came up at all (RFC-233 § Exceptions: grounds, bundles and declining). Separate from the exception's kind, which is the Exceptions system's own. The ground decides where a declined exception goes.
@@ -11256,6 +11268,7 @@ const (
 	PlanFixDeliveryAutomated   PlanFixDelivery = "AUTOMATED"   // A route renders the option, and running the step's phase delivers it.
 	PlanFixDeliveryManual      PlanFixDelivery = "MANUAL"      // No route renders it, and a person applies it (ADR-226): picking it confirms the upgrade, keeps the step's change in force, and adds a MANUAL step with source UPGRADE for the findings only the upgrade closes, which a later scan that shows them closed completes.
 	PlanFixDeliveryUnavailable PlanFixDelivery = "UNAVAILABLE" // It cannot be applied at all; unavailableReason says why.
+	PlanFixDeliveryStaged      PlanFixDelivery = "STAGED"      // An upgrade to another release line that is delivered in stages: a read-only pre-flight, a configuration change a person confirms, the upgrade, and the removal of the old line after a soak, each a step in its own phase, with a person's confirmation between them. Picking it keeps the step's change in force, as a MANUAL pick does; it never replaces the change.
 )
 
 // PlanFixNetEffect represents how a fix option compares with the option in force (ADR-202611261638 §1.1).
@@ -11372,6 +11385,10 @@ const (
 	PlanOutOfScopeReasonOther                          PlanOutOfScopeReason = "OTHER"                             // None of the above. Present so a reason we have not yet named lands somewhere honest rather than being filed under a neighbouring one that would send a reader after the wrong fix.
 	PlanOutOfScopeReasonDeliveryInFlight               PlanOutOfScopeReason = "DELIVERY_IN_FLIGHT"                // The step is held because its asset has another delivery in flight (ADR-290 §2): deliveries to one asset go one at a time, and this one starts when that one ends. A hold reason, never an outcome.
 	PlanOutOfScopeReasonCentrallyManaged               PlanOutOfScopeReason = "CENTRALLY_MANAGED"                 // The check's fix must not be applied per host: the asset is centrally managed (a domain- or Entra/Intune-joined Windows host, whose configuration a local change would not hold), or the fix's risk class says it must be applied deliberately (an operator must choose its value, or it could sever the management channel). `createPlan` proposes it as a WORKAROUND exception to apply through that channel; the item's detail says which and why. A customer decision point, not a gap of ours to close.
+	PlanOutOfScopeReasonPrerequisiteNotMet             PlanOutOfScopeReason = "PREREQUISITE_NOT_MET"              // A step this step requires (`ActionStep.prerequisites`) has not ended with an outcome it accepts: it has not run yet, it ended otherwise, or the plan no longer holds it. The detail names the step and how it ended. Nothing was applied. Run the remainder once the step it requires has run.
+	PlanOutOfScopeReasonPreflightStale                 PlanOutOfScopeReason = "PREFLIGHT_STALE"                   // The pre-flight evidence of this step's series no longer describes the host: it is older than 7 days, a scan since reports the product at another version, a second time or not at all, the configuration change was confirmed against other evidence or before pre-flight ran again, or the translation rules changed since that confirmation. Nothing was applied. Run pre-flight again, then confirm its evidence and the configuration change again.
+	PlanOutOfScopeReasonAwaitingConfirmation           PlanOutOfScopeReason = "AWAITING_CONFIRMATION"             // A step this step requires waits for a person's confirmation of what it produced (`ActionStep.confirmation`). Nothing was applied. Run the remainder once it is confirmed.
+	PlanOutOfScopeReasonSoakNotElapsed                 PlanOutOfScopeReason = "SOAK_NOT_ELAPSED"                  // The soak of this step's series has not ended (`ActionStepSeries.soakUntil`). Nothing was applied. Run the remainder after it ends.
 )
 
 // PlanOutcomeBucket represents where one ActionStep landed (RFC-233 § Progress, done-ness and outcomes).
@@ -11407,10 +11424,11 @@ type PlanPhaseAutoAdvanceStopReason string
 
 // Why the phase after this one did not start by itself.
 const (
-	PlanPhaseAutoAdvanceStopReasonValidationFailed PlanPhaseAutoAdvanceStopReason = "VALIDATION_FAILED" // A step of this phase did not validate: it failed validation, could not be delivered, was deferred or declined, could not be validated, or was not handed over. stepIndexes names the steps.
-	PlanPhaseAutoAdvanceStopReasonRefused          PlanPhaseAutoAdvanceStopReason = "REFUSED"           // The next phase could not start as the person whose run prepared it: that person no longer holds a permission the run needs, the phase could not be judged when it was prepared, or its run was refused.
-	PlanPhaseAutoAdvanceStopReasonPaused           PlanPhaseAutoAdvanceStopReason = "PAUSED"            // The plan's automatic advance is off (Plan.autoAdvance).
-	PlanPhaseAutoAdvanceStopReasonNotPrepared      PlanPhaseAutoAdvanceStopReason = "NOT_PREPARED"      // No run prepared the next phase to start by itself (the earlier phase ran while the automatic advance was off, or on a server without it), or it was prepared more than 30 days ago.
+	PlanPhaseAutoAdvanceStopReasonValidationFailed              PlanPhaseAutoAdvanceStopReason = "VALIDATION_FAILED"               // A step of this phase did not validate: it failed validation, could not be delivered, was deferred or declined, could not be validated, or was not handed over. stepIndexes names the steps.
+	PlanPhaseAutoAdvanceStopReasonRefused                       PlanPhaseAutoAdvanceStopReason = "REFUSED"                         // The next phase could not start as the person whose run prepared it: that person no longer holds a permission the run needs, the phase could not be judged when it was prepared, or its run was refused.
+	PlanPhaseAutoAdvanceStopReasonPaused                        PlanPhaseAutoAdvanceStopReason = "PAUSED"                          // The plan's automatic advance is off (Plan.autoAdvance).
+	PlanPhaseAutoAdvanceStopReasonNotPrepared                   PlanPhaseAutoAdvanceStopReason = "NOT_PREPARED"                    // No run prepared the next phase to start by itself (the earlier phase ran while the automatic advance was off, or on a server without it), or it was prepared more than 30 days ago.
+	PlanPhaseAutoAdvanceStopReasonServiceInterruptionUnanswered PlanPhaseAutoAdvanceStopReason = "SERVICE_INTERRUPTION_UNANSWERED" // The next phase would stop a service, and nobody answered whether it may (`PlanPhase.serviceInterruption`). Running it asks.
 )
 
 // PlanPhasePlanningState represents where the AI planner's division of a plan stands.
@@ -11518,6 +11536,24 @@ const (
 	PlanRevertDirectionTo   PlanRevertDirection = "TO"   // Restore the revision named in toRevision.
 )
 
+// PlanRunOptionOrigin represents where the value of a run option a prepared phase starts with comes from.
+type PlanRunOptionOrigin string
+
+// Where the value of a run option a prepared phase starts with comes from.
+const (
+	PlanRunOptionOriginPhaseDefault PlanRunOptionOrigin = "PHASE_DEFAULT" // The phase's own default: the run that prepared it left the option at its default, or chose it for its own phase only. For inUse it is the phase's defaultInUse.
+	PlanRunOptionOriginChosen       PlanRunOptionOrigin = "CHOSEN"        // Chosen by the person whose run prepared the phase, for that run's phase and the following ones. Also the reading of a phase prepared before the origin was recorded, which carries that run's value.
+)
+
+// PlanRunOptionScope represents which phases a run option the person chose applies to.
+type PlanRunOptionScope string
+
+// Which phases a run option the person chose applies to.
+const (
+	PlanRunOptionScopeThisPhase              PlanRunOptionScope = "THIS_PHASE"                // Only the phase this run starts (the default). A later phase that starts by itself runs with its own default for the option.
+	PlanRunOptionScopeThisAndFollowingPhases PlanRunOptionScope = "THIS_AND_FOLLOWING_PHASES" // The phase this run starts, and every later phase the run prepares to start by itself.
+)
+
 // PlanScriptGapReason represents why a step would put no script on a device.
 type PlanScriptGapReason string
 
@@ -11543,6 +11579,18 @@ type PlanScriptRole string
 const (
 	PlanScriptRoleRemediation PlanScriptRole = "REMEDIATION" // Makes the change.
 	PlanScriptRoleDetection   PlanScriptRole = "DETECTION"   // Changes nothing: decides whether the remediation runs, and afterwards whether it worked. Intune runs one in front of every remediation (ADR-100). It is not a remediation.
+)
+
+// PlanSeriesRole represents the role of a step in a staged series upgrade.
+type PlanSeriesRole string
+
+// The role of a step in a staged series upgrade.
+const (
+	PlanSeriesRolePreflight PlanSeriesRole = "PREFLIGHT" // Read-only checks on the host, which report evidence. Changes nothing and causes no downtime.
+	PlanSeriesRoleTranslate PlanSeriesRole = "TRANSLATE" // The configuration change made from the evidence, which a person confirms. Runs in plan mode, not on the host.
+	PlanSeriesRoleUpgrade   PlanSeriesRole = "UPGRADE"   // The move to the new release line, checked against the evidence on the host first.
+	PlanSeriesRoleRetire    PlanSeriesRole = "RETIRE"    // Removes the old release line after the soak. Closes the series' findings.
+	PlanSeriesRoleRevert    PlanSeriesRole = "REVERT"    // Switches back to the old release line during the soak.
 )
 
 // PlanState represents a plan's authoring state (RFC-233 § Plan lifecycle). Runtime is in progress and outcomes, never here.
