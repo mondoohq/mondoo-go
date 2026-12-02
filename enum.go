@@ -11111,7 +11111,7 @@ type PlanDecisionOutcome string
 
 // What answering a decision with an option puts into the plan.
 const (
-	PlanDecisionOutcomeAutomated PlanDecisionOutcome = "AUTOMATED" // A verified script the option names is delivered. No option offers it yet.
+	PlanDecisionOutcomeAutomated PlanDecisionOutcome = "AUTOMATED" // The check's verified fix is delivered with the values the person gives for the decision's `inputs` (the `set-values` option): a step in the plan's phase of automated steps.
 	PlanDecisionOutcomeManual    PlanDecisionOutcome = "MANUAL"    // A MANUAL step: a person applies the remediation, and the next scan completes it (ADR-226).
 	PlanDecisionOutcomeException PlanDecisionOutcome = "EXCEPTION" // An exception step of the option's `exceptionKind`, with the answer's justification.
 )
@@ -11484,6 +11484,19 @@ const (
 	PlanPlannerChoiceAuto       PlanPlannerChoice = "AUTO"       // The AI planner when it is available to the organization, else the strategies.
 	PlanPlannerChoiceAi         PlanPlannerChoice = "AI"         // The AI planner. When it is unavailable or its plan fails validation, the strategies divide the plan and `Plan.aiRun` records why.
 	PlanPlannerChoiceStrategies PlanPlannerChoice = "STRATEGIES" // The strategies only.
+)
+
+// PlanPropertyKind represents the kind of value a prompted property holds (cnspec's PropertyKind), and its fixed rules.
+type PlanPropertyKind string
+
+// The kind of value a prompted property holds (cnspec's PropertyKind), and its fixed rules.
+const (
+	PlanPropertyKindString       PlanPropertyKind = "STRING"        // One line: UTF-8, no control characters, 1 to 256 bytes.
+	PlanPropertyKindStringList   PlanPropertyKind = "STRING_LIST"   // A list of `STRING` items: no duplicates, 1 to 64 items.
+	PlanPropertyKindHostnameList PlanPropertyKind = "HOSTNAME_LIST" // A list of host names, IPv4 or IPv6 addresses: no port, no leading `-`.
+	PlanPropertyKindText         PlanPropertyKind = "TEXT"          // Multi-line text: UTF-8, only newlines as control characters, 1 to 4096 bytes.
+	PlanPropertyKindEnum         PlanPropertyKind = "ENUM"          // One of `validation.values`, matched exactly.
+	PlanPropertyKindPath         PlanPropertyKind = "PATH"          // An absolute path: no `..` segment, no glob or control characters.
 )
 
 // PlanRebootPolicyKind represents whether Mondoo restarts a device whose fix waits for a restart (ADR-223 § 4).
@@ -12348,6 +12361,16 @@ const (
 	UIPageAttackSurface                 UIPage = "ATTACK_SURFACE"                  // External attack surface dashboard (organization- or space-scoped).
 	UIPageAttackSurfaceAsset            UIPage = "ATTACK_SURFACE_ASSET"            // Attack surface discovered-asset (domain) detail page.
 	UIPageAttackSurfaceAssetCategory    UIPage = "ATTACK_SURFACE_ASSET_CATEGORY"   // Attack surface asset category detail page (exposed hosts + checks).
+)
+
+// UnscannableAssetKind represents unscannableAssetKind is what an unscannable resource is.
+type UnscannableAssetKind string
+
+// UnscannableAssetKind is what an unscannable resource is.
+const (
+	UnscannableAssetKindAccount  UnscannableAssetKind = "ACCOUNT"  // A cloud account, for example an AWS account, a GCP project or an Azure subscription.
+	UnscannableAssetKindInstance UnscannableAssetKind = "INSTANCE" // A virtual machine, for example an EC2 instance or a Compute Engine VM.
+	UnscannableAssetKindVolume   UnscannableAssetKind = "VOLUME"   // A disk, for example an EBS volume or a persistent disk.
 )
 
 // UpdatedBy represents who keeps an installed package current. Computed on read from where the scan says the package came from and what the product catalog knows about the product. An unknown answer is null, never UNMANAGED. The set grows additively; a client must treat a value it does not know as unknown.
