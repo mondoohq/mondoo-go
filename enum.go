@@ -3012,6 +3012,7 @@ const (
 	ICON_IDSBitbeans                                ICON_IDS = "BITBEANS"
 	ICON_IDSBitberrySoftware                        ICON_IDS = "BITBERRY_SOFTWARE"
 	ICON_IDSBitbox                                  ICON_IDS = "BITBOX"
+	ICON_IDSBitbucket                               ICON_IDS = "BITBUCKET"
 	ICON_IDSBitcoinArmory                           ICON_IDS = "BITCOIN_ARMORY"
 	ICON_IDSBitcoinCore                             ICON_IDS = "BITCOIN_CORE"
 	ICON_IDSBitdefender                             ICON_IDS = "BITDEFENDER"
@@ -11114,6 +11115,7 @@ const (
 	PlanDecisionOutcomeAutomated PlanDecisionOutcome = "AUTOMATED" // The check's verified fix is delivered with the values the person gives for the decision's `inputs` (the `set-values` option): a step in the plan's phase of automated steps.
 	PlanDecisionOutcomeManual    PlanDecisionOutcome = "MANUAL"    // A MANUAL step: a person applies the remediation, and the next scan completes it (ADR-226).
 	PlanDecisionOutcomeException PlanDecisionOutcome = "EXCEPTION" // An exception step of the option's `exceptionKind`, with the answer's justification.
+	PlanDecisionOutcomeSkip      PlanDecisionOutcome = "SKIP"      // Nothing: the check is left out of this plan (the `leave-out` option). It holds no step, does not block `finalizePlan`, and a later plan asks again.
 )
 
 // PlanDecisionPrefillSource represents where a pre-filled value came from.
@@ -11156,6 +11158,7 @@ const (
 	PlanEditKindRemoveManualSteps         PlanEditKind = "REMOVE_MANUAL_STEPS"         // Took manual steps out of the plan and offered them again.
 	PlanEditKindRevert                    PlanEditKind = "REVERT"                      // Restored the plan as it was after an earlier revision: a revert, an undo or a redo.
 	PlanEditKindExpire                    PlanEditKind = "EXPIRE"                      // The draft expired, and the re-opened plan went back to the state it was finalized in.
+	PlanEditKindSettleManualSteps         PlanEditKind = "SETTLE_MANUAL_STEPS"         // Settled manual steps: left them out of the plan or accepted their findings as exceptions.
 	PlanEditKindAnswerServiceInterruption PlanEditKind = "ANSWER_SERVICE_INTERRUPTION" // Answered whether a phase may stop the services its steps restart.
 )
 
@@ -11340,6 +11343,15 @@ const (
 	PlanManualExportFormatScript PlanManualExportFormat = "SCRIPT" // A script to run as-is on the asset (a self-applied fix, ADR-290 §8); the step's `mechanism` names its interpreter.
 )
 
+// PlanManualSettlement represents what a person decides for the manual steps a plan holds.
+type PlanManualSettlement string
+
+// What a person decides for the manual steps a plan holds.
+const (
+	PlanManualSettlementSkip      PlanManualSettlement = "SKIP"      // Leave them out of this plan. A manual fix the plan offered goes back to `availableManualSteps`; a decision answered "Apply it yourself" is answered `leave-out` instead; an upgrade picked to apply by hand is undone, as picking the option in force undoes it. The findings stay open.
+	PlanManualSettlementException PlanManualSettlement = "EXCEPTION" // Accept each step's findings as an exception (`exceptionKind`, RISK_ACCEPTED by default), with the justification and end date given. A decision is answered with its exception option. The exceptions are applied when the plan runs, so the findings are excepted and nothing waits for a person.
+)
+
 // PlanOutOfScopeReason represents why a candidate is not in the plan. "14 of 60 assets" collapses situations that ask an operator for completely different things: onboard an actuator, wait for a catalog entry, fix a paused integration, or nothing at all because the component is not even installed there. Each value below is a distinct next step, which is the whole reason this is an enum rather than a count. Every value is already a distinction the server draws internally. What is new is that a reader can see it: `resolveActionSet` collapses the first five into one status with the reason in prose, and the last four are only reachable today by calling `applyRemediation` and having it refuse.
 type PlanOutOfScopeReason string
 
@@ -11428,6 +11440,8 @@ const (
 	PlanPhaseAutoAdvanceStopReasonRefused                       PlanPhaseAutoAdvanceStopReason = "REFUSED"                         // The next phase could not start as the person whose run prepared it: that person no longer holds a permission the run needs, the phase could not be judged when it was prepared, or its run was refused.
 	PlanPhaseAutoAdvanceStopReasonPaused                        PlanPhaseAutoAdvanceStopReason = "PAUSED"                          // The plan's automatic advance is off (Plan.autoAdvance).
 	PlanPhaseAutoAdvanceStopReasonNotPrepared                   PlanPhaseAutoAdvanceStopReason = "NOT_PREPARED"                    // No run prepared the next phase to start by itself (the earlier phase ran while the automatic advance was off, or on a server without it), or it was prepared more than 30 days ago.
+	PlanPhaseAutoAdvanceStopReasonStepFailed                    PlanPhaseAutoAdvanceStopReason = "STEP_FAILED"                     // A step of this phase that no scan validates (a staged series upgrade's pre-flight, configuration change or upgrade) failed: its script reported that it failed, or it was not delivered. detail carries the reason the device gave; stepIndexes names the steps.
+	PlanPhaseAutoAdvanceStopReasonAwaitingConfirmation          PlanPhaseAutoAdvanceStopReason = "AWAITING_CONFIRMATION"           // This phase passed, and a step of the next phase waits for a person's confirmation of what this phase produced (confirmPlanSeriesStep); a retire step waits for its soak first. The advance is decided again once the confirmation is made.
 	PlanPhaseAutoAdvanceStopReasonServiceInterruptionUnanswered PlanPhaseAutoAdvanceStopReason = "SERVICE_INTERRUPTION_UNANSWERED" // The next phase would stop a service, and nobody answered whether it may (`PlanPhase.serviceInterruption`). Running it asks.
 )
 
@@ -11587,10 +11601,20 @@ type PlanSeriesRole string
 // The role of a step in a staged series upgrade.
 const (
 	PlanSeriesRolePreflight PlanSeriesRole = "PREFLIGHT" // Read-only checks on the host, which report evidence. Changes nothing and causes no downtime.
-	PlanSeriesRoleTranslate PlanSeriesRole = "TRANSLATE" // The configuration change made from the evidence, which a person confirms. Runs in plan mode, not on the host.
+	PlanSeriesRoleTranslate PlanSeriesRole = "TRANSLATE" // The configuration change made from the evidence: checked on the host without changing anything, then confirmed by a person.
 	PlanSeriesRoleUpgrade   PlanSeriesRole = "UPGRADE"   // The move to the new release line, checked against the evidence on the host first.
 	PlanSeriesRoleRetire    PlanSeriesRole = "RETIRE"    // Removes the old release line after the soak. Closes the series' findings.
 	PlanSeriesRoleRevert    PlanSeriesRole = "REVERT"    // Switches back to the old release line during the soak.
+)
+
+// PlanSettleScope represents what a settle covers. SKIP settles only HELD_MANUAL: offered manual fixes and out-of-scope findings are not run anyway, and skipping changes nothing for them.
+type PlanSettleScope string
+
+// What a settle covers. SKIP settles only HELD_MANUAL: offered manual fixes and out-of-scope findings are not run anyway, and skipping changes nothing for them.
+const (
+	PlanSettleScopeHeldManual    PlanSettleScope = "HELD_MANUAL"    // The manual steps held in phases that have not been dispatched or closed (`unsettledManualStepCount`).
+	PlanSettleScopeOfferedManual PlanSettleScope = "OFFERED_MANUAL" // The manual fixes the plan offers (`availableManualSteps`). Each becomes an exception step for its findings; declining it offers the fix again.
+	PlanSettleScopeOutOfScope    PlanSettleScope = "OUT_OF_SCOPE"   // The out-of-scope findings of the plan and of its editable phases that an exception may accept: those whose reason says the plan cannot deliver a fix (such as FINDING_NOT_PACKAGE_EXPRESSIBLE, CENTRALLY_MANAGED or NO_ACTUATORS). Kept out of scope: an item a person declined an exception for, a reason where nothing is open (NOT_PRESENT_ON_ASSET, the gap NO_AFFECTED_PACKAGE), where widening the plan's scope fixes it (EXCLUDED_UP_TO_DATE, EXCLUDED_PATCH_STATE_UNKNOWN), where it is already excepted, and every reason a run records. Findings on one asset that share a reason and software become one exception step.
 )
 
 // PlanState represents a plan's authoring state (RFC-233 § Plan lifecycle). Runtime is in progress and outcomes, never here.
@@ -11836,6 +11860,19 @@ const (
 	PropertyQueryMutationActionUnset PropertyQueryMutationAction = "UNSET" // If a property override is set for the property mrn, the UNSET action will remove it.
 )
 
+// ProposalDismissReason represents why a person dismissed a proposal or declined a change. A person may give several, or none.
+type ProposalDismissReason string
+
+// Why a person dismissed a proposal or declined a change. A person may give several, or none.
+const (
+	ProposalDismissReasonNotNow           ProposalDismissReason = "NOT_NOW"           // Right idea, wrong time.
+	ProposalDismissReasonTooRisky         ProposalDismissReason = "TOO_RISKY"         // The change risk or the considerations are more than the space accepts.
+	ProposalDismissReasonNotRelevant      ProposalDismissReason = "NOT_RELEVANT"      // The assets or findings are not the space's to act on.
+	ProposalDismissReasonHandledElsewhere ProposalDismissReason = "HANDLED_ELSEWHERE" // Another plan, team or tool takes care of this.
+	ProposalDismissReasonChangeNotWanted  ProposalDismissReason = "CHANGE_NOT_WANTED" // The space does not want the change it proposes.
+	ProposalDismissReasonOther            ProposalDismissReason = "OTHER"             // Another reason, which the note gives.
+)
+
 // QueryImpact represents queryImpact maps an impact number to a human readable string.
 type QueryImpact string
 
@@ -11856,6 +11893,27 @@ const (
 	ReachabilityVerdictReachable   ReachabilityVerdict = "REACHABLE"   // The source proved a path to the finding.
 	ReachabilityVerdictUnreachable ReachabilityVerdict = "UNREACHABLE" // The source proved there is no path to the finding.
 	ReachabilityVerdictUnknown     ReachabilityVerdict = "UNKNOWN"     // The source did not analyse reachability, or could not decide. This is not a statement that the finding is unreachable.
+)
+
+// RecommendedPlansGenerationStatus represents where the generation of a RecommendedPlans' proposals stands.
+type RecommendedPlansGenerationStatus string
+
+// Where the generation of a RecommendedPlans' proposals stands.
+const (
+	RecommendedPlansGenerationStatusNeverGenerated RecommendedPlansGenerationStatus = "NEVER_GENERATED" // The proposals were never generated.
+	RecommendedPlansGenerationStatusPending        RecommendedPlansGenerationStatus = "PENDING"         // A generation is asked for and has not started.
+	RecommendedPlansGenerationStatusRunning        RecommendedPlansGenerationStatus = "RUNNING"         // A generation is running.
+	RecommendedPlansGenerationStatusIdle           RecommendedPlansGenerationStatus = "IDLE"            // The last generation finished and none runs.
+	RecommendedPlansGenerationStatusFailed         RecommendedPlansGenerationStatus = "FAILED"          // The last generation failed; failure says why.
+)
+
+// RecommendedPlansKind represents which RecommendedPlans this is.
+type RecommendedPlansKind string
+
+// Which RecommendedPlans this is.
+const (
+	RecommendedPlansKindDefault RecommendedPlansKind = "DEFAULT" // The space's own: what the platform recommends doing next, with no goal given. A space has exactly one, and it cannot be deleted.
+	RecommendedPlansKindGoals   RecommendedPlansKind = "GOALS"   // Proposals toward the goals a person chose, in their order. It can be deleted.
 )
 
 // RegistrationTokenOrderField represents field to order registration tokens by.
@@ -12277,6 +12335,23 @@ const (
 	SoftwareUpgradeTargetLatestSecurity  SoftwareUpgradeTarget = "LATEST_SECURITY"  // The advisory fixed version alone — the security update and nothing more. RFC-232's "override down" smaller step, for a fleet that takes security updates only.
 )
 
+// SpaceOrderField represents field to order spaces by.
+type SpaceOrderField string
+
+// Field to order spaces by.
+const (
+	SpaceOrderFieldName SpaceOrderField = "NAME" // Order by name.
+)
+
+// StartPlanIntent represents what a person starts a plan from a proposal to do. Either way the plan is created as a DRAFT, and nothing is finalized or run.
+type StartPlanIntent string
+
+// What a person starts a plan from a proposal to do. Either way the plan is created as a DRAFT, and nothing is finalized or run.
+const (
+	StartPlanIntentEdit StartPlanIntent = "EDIT" // Change the plan before it runs.
+	StartPlanIntentRun  StartPlanIntent = "RUN"  // Run the plan as proposed: the draft goes on to be finalized and run.
+)
+
 // StepAssessmentState represents where the assessment of a step's fix stands (ADR-408).
 type StepAssessmentState string
 
@@ -12409,6 +12484,15 @@ const (
 	UIPageAttackSurface                 UIPage = "ATTACK_SURFACE"                  // External attack surface dashboard (organization- or space-scoped).
 	UIPageAttackSurfaceAsset            UIPage = "ATTACK_SURFACE_ASSET"            // Attack surface discovered-asset (domain) detail page.
 	UIPageAttackSurfaceAssetCategory    UIPage = "ATTACK_SURFACE_ASSET_CATEGORY"   // Attack surface asset category detail page (exposed hosts + checks).
+)
+
+// UnavailableFixReason represents why a fixed version the advisory names cannot be reached by an installed package.
+type UnavailableFixReason string
+
+// Why a fixed version the advisory names cannot be reached by an installed package.
+const (
+	UnavailableFixReasonOtherSeries UnavailableFixReason = "OTHER_SERIES" // The fixed version belongs to a release series the installed package cannot move to by updating, for example fixed in 3.16.0 while 3.14 is installed.
+	UnavailableFixReasonNotReleased UnavailableFixReason = "NOT_RELEASED" // The fixed version is named by the advisory but has not been released yet.
 )
 
 // UnscannableAssetKind represents unscannableAssetKind is what an unscannable resource is.
