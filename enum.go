@@ -446,7 +446,7 @@ const (
 	ApplyRemediationStatusActuatorUnavailable            ApplyRemediationStatus = "ACTUATOR_UNAVAILABLE"              // An integration-backed actuator was selected and the integration cannot currently be used — expired credentials, paused, deleted, or setup never finished. Nothing ran, and that is the point. Resolution is unchanged: the actuator IS the right one for this fix, and it is still named in the payload, because "Intune owns this host and Intune is broken" is the answer an operator needs. Triggering anyway would fail deep inside an async run, minutes later, in a place that does not mention the integration. Health is deliberately NOT used to skip the actuator or reorder the asset's list. `ActuatorHealth` is derived from a snapshot of integration status, so skipping on a stale UNAVAILABLE would report "nothing can fix this" when something can, and reordering would silently override the operator's own ranking. Only DEGRADED still proceeds — it means the system works and something needs attention. Read `actuator.health` to know this is coming before you call, and use the `actuatorMrn` override to route elsewhere.
 	ApplyRemediationStatusActuatorTargetGroupRequired    ApplyRemediationStatus = "ACTUATOR_TARGET_GROUP_REQUIRED"    // The selected actuator cannot be pointed at an asset — `ASSET` is not in its `supportedGranularities` — and no `targetGroupId` was given. Nothing ran, and that is deliberate. The change would land on a group the actuating system owns, and Mondoo cannot yet enumerate what such a group contains — so choosing one for you would apply the fix to an unknown number of machines without ever saying so. Until delivery targets can be listed and expanded, naming the target is the caller's job, exactly as today's Intune dialog requires. Read `actuator.actuator.supportedGranularities` to know this is coming before you call: an actuator without `ASSET` in that set cannot be aimed at one machine. **Naming the target is the deliberate act, and it is the only gate.** The server does not require that a preview was fetched and does not remember that it was — this mutation is stateless by design (ADR-099 §4). Showing the operator what a group contains is therefore the caller's obligation, not something the server will enforce on its behalf. When `expandActuatorTargets` lands, that disclosure is **three buckets, never one number** (ADR-099 §3): 1. **selected** — members that are assets the caller chose. 2. **known, not selected** — members that are assets Mondoo has and the caller did not choose. Nameable, with their hostname, OS and last check-in. 3. **unidentified** — members we could not map to an asset at all. Bucket 3 is its own bucket and is never folded into bucket 2's "not yours". The two ask an operator for completely different things — grant a permission so we can identify them, versus accept a blast radius — and merging them turns a missing Entra `Device.Read.All` grant into what looks like collateral. The split is computed by INTERSECTING a group's membership with our assets, never by subtracting an asset count from a group size: an association says an asset is managed by an *integration*, and an integration owns many groups. Where membership cannot be read at all, `FleetHostGroup.deviceCount` supports only "total minus selected" — and that is all a caller should claim.
 	ApplyRemediationStatusActuatorAssetIdMissing         ApplyRemediationStatus = "ACTUATOR_ASSET_ID_MISSING"         // The selected actuator delivers to an asset by naming it, and its association with THIS asset carries no such name. There is nothing to address, so nothing ran. Refused here rather than dispatched, because dispatching is what used to happen and it fails in the worst available place: the trigger carries an empty handle, the workflow starts, this mutation answers STARTED, and the delivery dies inside a plugin activity minutes later with an error nobody is watching. "Started" then means "started failing". Read off the ROUTE, not off the asset: only a delivery path that addresses assets by the system's own id needs one — Intune device-direct does not, and a group-addressed apply does not either, because the group's own association carries the id in that case. The usual cause is an association made by hand, which records the actuator but not the system's name for the asset. Actuator discovery derives that name and re-running it restores the association with one.
-	ApplyRemediationStatusActuatorBusy                   ApplyRemediationStatus = "ACTUATOR_BUSY"                     // The asset has another delivery in flight and deliveries to one asset go one at a time (ADR-290 §2). Nothing was started; `detail` names the running execution. Retry when it has ended, or run the change through a plan, whose phase holds the step and starts it then.
+	ApplyRemediationStatusActuatorBusy                   ApplyRemediationStatus = "ACTUATOR_BUSY"                     // The asset has another delivery in flight and deliveries that change a device go one at a time. Nothing was started; `detail` names the running execution. Retry when it has ended, or run the change through a plan, whose phase holds the step and starts it then. A pull request to a repository is never refused so: it is a branch of its own.
 	ApplyRemediationStatusActuatorWriteNotGranted        ApplyRemediationStatus = "ACTUATOR_WRITE_NOT_GRANTED"        // The selected actuator is an organization-level integration, and the asset's space has no write access to the target through it (RFC-234 "Write access"). Nothing was started; `detail` says why and what to do — `requestActuatorWrite` asks the org's admins.
 	ApplyRemediationStatusOrgDeliveryLimitReached        ApplyRemediationStatus = "ORG_DELIVERY_LIMIT_REACHED"        // The selected actuator is an organization's CrowdStrike Falcon integration, and the organization's delivery limit for it is reached (or could not be read). Nothing was started; retry later. `detail` says so without naming spaces or counts. Clients that do not know this value see an unknown enum value, so treat it as "retry later".
 )
@@ -11261,6 +11261,7 @@ type PlanFindingKind string
 const (
 	PlanFindingKindCve   PlanFindingKind = "CVE"   // A vulnerability finding: a CVE or an advisory.
 	PlanFindingKindCheck PlanFindingKind = "CHECK" // A failing check.
+	PlanFindingKindCode  PlanFindingKind = "CODE"  // A code finding a repository code fix closes: a static analysis or secret finding in the code.
 )
 
 // PlanFixDelivery represents how a fix option reaches the asset (ADR-202611261638 §1.1).
@@ -11393,9 +11394,10 @@ const (
 	PlanOutOfScopeReasonMaintenanceWindowsUnknown      PlanOutOfScopeReason = "MAINTENANCE_WINDOWS_UNKNOWN"       // The device's maintenance windows are unknown: an imported window Mondoo cannot evaluate, or an import with no successful read in 24 hours. Nothing is handed over until they are read again (fail closed, ADR-245 § 4). Nothing was applied.
 	PlanOutOfScopeReasonScheduledStart                 PlanOutOfScopeReason = "SCHEDULED_START"                   // The step's phase was scheduled (schedulePlan) and its start has not come yet: the plan rollout hands it over at the start (ActionStepHold.nextOpening). Nothing was applied. When the schedule was taken back (unschedulePlan), run the remainder to run it.
 	PlanOutOfScopeReasonFixChoiceUnresolved            PlanOutOfScopeReason = "FIX_CHOICE_UNRESOLVED"             // The step carries a fix option a person picked (ADR-302), and that option no longer resolves on this asset: it is no longer offered, or can no longer be delivered. Plan mode never falls back to its default on its own. Pick another option, or pick the default.
+	PlanOutOfScopeReasonChangeDeclined                 PlanOutOfScopeReason = "CHANGE_DECLINED"                   // The space declined the change that fixes this pair (RFC-241, declining a change), and the pair has no other fix option that is not declined. Only a recommended plan's proposal leaves a pair out for this: a plan a person builds may still choose the change. Nothing was applied.
 	PlanOutOfScopeReasonRunnerNotAuthorized            PlanOutOfScopeReason = "RUNNER_NOT_AUTHORIZED"             // The step waited for the plan rollout, and the identity that ran (or scheduled) its phase no longer held the authority the run needed when the rollout was to hand it over: the permission to run the plan, to act through the actuating system, or to execute the delivery Workflow (ADR-222 § 12). A deleted identity holds none. Nothing was applied; someone with that authority can run the remainder.
 	PlanOutOfScopeReasonOther                          PlanOutOfScopeReason = "OTHER"                             // None of the above. Present so a reason we have not yet named lands somewhere honest rather than being filed under a neighbouring one that would send a reader after the wrong fix.
-	PlanOutOfScopeReasonDeliveryInFlight               PlanOutOfScopeReason = "DELIVERY_IN_FLIGHT"                // The step is held because its asset has another delivery in flight (ADR-290 §2): deliveries to one asset go one at a time, and this one starts when that one ends. A hold reason, never an outcome.
+	PlanOutOfScopeReasonDeliveryInFlight               PlanOutOfScopeReason = "DELIVERY_IN_FLIGHT"                // The step is held because its asset has another delivery in flight: deliveries that change a device go one at a time, and this one starts when that one ends. A pull request to a repository is never held so. A hold reason, never an outcome.
 	PlanOutOfScopeReasonCentrallyManaged               PlanOutOfScopeReason = "CENTRALLY_MANAGED"                 // The check's fix must not be applied per host: the asset is centrally managed (a domain- or Entra/Intune-joined Windows host, whose configuration a local change would not hold), or the fix's risk class says it must be applied deliberately (an operator must choose its value, or it could sever the management channel). `createPlan` proposes it as a WORKAROUND exception to apply through that channel; the item's detail says which and why. A customer decision point, not a gap of ours to close.
 	PlanOutOfScopeReasonPrerequisiteNotMet             PlanOutOfScopeReason = "PREREQUISITE_NOT_MET"              // A step this step requires (`ActionStep.prerequisites`) has not ended with an outcome it accepts: it has not run yet, it ended otherwise, or the plan no longer holds it. The detail names the step and how it ended. Nothing was applied. Run the remainder once the step it requires has run.
 	PlanOutOfScopeReasonPreflightStale                 PlanOutOfScopeReason = "PREFLIGHT_STALE"                   // The pre-flight evidence of this step's series no longer describes the host: it is older than 7 days, a scan since reports the product at another version, a second time or not at all, the configuration change was confirmed against other evidence or before pre-flight ran again, or the translation rules changed since that confirmation. Nothing was applied. Run pre-flight again, then confirm its evidence and the configuration change again.
@@ -11742,7 +11744,7 @@ const (
 	PlanWaitKindScheduledStart      PlanWaitKind = "SCHEDULED_START"      // The phase's scheduled start. `nextAt` is the start.
 	PlanWaitKindMaintenanceWindow   PlanWaitKind = "MAINTENANCE_WINDOW"   // The asset's maintenance window is closed, or could not be read. `nextAt` is its next opening; the step's `hold` says which.
 	PlanWaitKindActuatorUnavailable PlanWaitKind = "ACTUATOR_UNAVAILABLE" // The actuator takes no deliveries now: its integration is paused, or remediation is not enabled for it.
-	PlanWaitKindDeliveryInFlight    PlanWaitKind = "DELIVERY_IN_FLIGHT"   // Another delivery to the same asset has not ended.
+	PlanWaitKindDeliveryInFlight    PlanWaitKind = "DELIVERY_IN_FLIGHT"   // Another delivery that changes the same device has not ended. A pull request to a repository never waits so.
 	PlanWaitKindDelivery            PlanWaitKind = "DELIVERY"             // Queued for its delivery, or handed to it, and the delivery has not ended.
 	PlanWaitKindReview              PlanWaitKind = "REVIEW"               // An open pull request waits for its review. Bound: the route's own review wait, 720 hours on GitHub and 72 on a simulated repository.
 	PlanWaitKindPerson              PlanWaitKind = "PERSON"               // A person's work: an active manual step, or a pull request that conflicts with its base and must be fixed before it can be merged. No bound.
@@ -11893,6 +11895,17 @@ const (
 	ReachabilityVerdictReachable   ReachabilityVerdict = "REACHABLE"   // The source proved a path to the finding.
 	ReachabilityVerdictUnreachable ReachabilityVerdict = "UNREACHABLE" // The source proved there is no path to the finding.
 	ReachabilityVerdictUnknown     ReachabilityVerdict = "UNKNOWN"     // The source did not analyse reachability, or could not decide. This is not a statement that the finding is unreachable.
+)
+
+// RecommendedPlansEmptyReason represents why a RecommendedPlans holds no proposals.
+type RecommendedPlansEmptyReason string
+
+// Why a RecommendedPlans holds no proposals.
+const (
+	RecommendedPlansEmptyReasonUpToDate        RecommendedPlansEmptyReason = "UP_TO_DATE"       // The space has no open finding a plan could fix.
+	RecommendedPlansEmptyReasonAllInFlight     RecommendedPlansEmptyReason = "ALL_IN_FLIGHT"    // Every open finding is being fixed by a plan already.
+	RecommendedPlansEmptyReasonAllSetAside     RecommendedPlansEmptyReason = "ALL_SET_ASIDE"    // What is left was dismissed, or the changes that would fix it were declined.
+	RecommendedPlansEmptyReasonNothingResolved RecommendedPlansEmptyReason = "NOTHING_RESOLVED" // Open findings exist, but none resolved to a change a plan can make.
 )
 
 // RecommendedPlansGenerationStatus represents where the generation of a RecommendedPlans' proposals stands.
@@ -12409,6 +12422,24 @@ const (
 	TechnologyGcp        Technology = "GCP"
 	TechnologyKubernetes Technology = "KUBERNETES"
 	TechnologyContainer  Technology = "CONTAINER"
+)
+
+// TenantWriteReason represents why an integration is read-only. The reason never says which other integration or space is involved.
+type TenantWriteReason string
+
+// Why an integration is read-only. The reason never says which other integration or space is involved.
+const (
+	TenantWriteReasonShared     TenantWriteReason = "SHARED"     // Another integration, in another space or organization, is connected to the same provider tenant.
+	TenantWriteReasonUnverified TenantWriteReason = "UNVERIFIED" // The integration's provider tenant could not be verified (its credentials or identity changed since it was learned, or it has not been learned yet).
+)
+
+// TenantWriteState represents whether an integration may change devices of its provider tenant.
+type TenantWriteState string
+
+// Whether an integration may change devices of its provider tenant.
+const (
+	TenantWriteStateAllowed  TenantWriteState = "ALLOWED"   // Device changes through the integration are allowed.
+	TenantWriteStateReadOnly TenantWriteState = "READ_ONLY" // Device changes through the integration are refused; reads and imports still work.
 )
 
 // TicketRefType represents ticket reference type.
