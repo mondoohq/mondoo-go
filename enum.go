@@ -1804,6 +1804,17 @@ const (
 	FindingFilterTypeDetectionSource FindingFilterType = "DETECTION_SOURCE" // Filter by detection source (cnspec vs third-party scanners — SentinelOne, MS Defender, CrowdStrike Falcon, etc.). Values are VexSourceName strings.
 )
 
+// FindingGroupsOrderField represents finding groups order field.
+type FindingGroupsOrderField string
+
+// Finding groups order field.
+const (
+	FindingGroupsOrderFieldWorstRiskValue FindingGroupsOrderField = "WORST_RISK_VALUE" // The worst asset's risk value (100 = most critical). Groups whose rows are all excepted, errored or unscored sort after the others in both directions.
+	FindingGroupsOrderFieldTitle          FindingGroupsOrderField = "TITLE"            // The finding's title.
+	FindingGroupsOrderFieldAssetsTotal    FindingGroupsOrderField = "ASSETS_TOTAL"     // The number of assets.
+	FindingGroupsOrderFieldFirstFound     FindingGroupsOrderField = "FIRST_FOUND"      // When the finding was first detected on any asset.
+)
+
 // FindingOutcome represents where a finding stands now, for window counts (ADR-379). A scan error reads as the state before it.
 type FindingOutcome string
 
@@ -10283,6 +10294,15 @@ const (
 	IntegrationErrorNotificationChannelSlack   IntegrationErrorNotificationChannel = "SLACK"
 	IntegrationErrorNotificationChannelTeams   IntegrationErrorNotificationChannel = "TEAMS"
 	IntegrationErrorNotificationChannelWebhook IntegrationErrorNotificationChannel = "WEBHOOK"
+)
+
+// IntegrationMessageOrderField represents fields integrationMessages can be ordered by. The message id breaks ties, so paging stays stable.
+type IntegrationMessageOrderField string
+
+// Fields integrationMessages can be ordered by. The message id breaks ties, so paging stays stable.
+const (
+	IntegrationMessageOrderFieldTimestamp IntegrationMessageOrderField = "TIMESTAMP" // When the message was reported.
+	IntegrationMessageOrderFieldStatus    IntegrationMessageOrderField = "STATUS"    // Message severity: ERROR, then WARNING, then INFO when descending. Ties are newest first.
 )
 
 // IntegrationMessageStatus represents integrationMessageStatus denotes the status of the message reported by the integration.
