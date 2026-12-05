@@ -734,9 +734,10 @@ type AssetRoutingField string
 
 // Asset fields available for routing conditions.
 const (
-	AssetRoutingFieldHostname AssetRoutingField = "HOSTNAME" // Match on asset hostname.
-	AssetRoutingFieldPlatform AssetRoutingField = "PLATFORM" // Match on asset platform name.
-	AssetRoutingFieldLabel    AssetRoutingField = "LABEL"    // Match on asset label key/value.
+	AssetRoutingFieldHostname   AssetRoutingField = "HOSTNAME"    // Match on asset hostname.
+	AssetRoutingFieldPlatform   AssetRoutingField = "PLATFORM"    // Match on asset platform name.
+	AssetRoutingFieldLabel      AssetRoutingField = "LABEL"       // Match on asset label key/value.
+	AssetRoutingFieldPlatformId AssetRoutingField = "PLATFORM_ID" // Match on asset platform IDs. Matches when any of the asset's platform IDs satisfies the condition; NOT_EQUAL matches when none of them equals a value.
 )
 
 // AssetRoutingOperator represents comparison operators for routing conditions.
@@ -12838,6 +12839,7 @@ const (
 	WorkspaceSelectionConditionStringFieldAssetName       WorkspaceSelectionConditionStringField = "ASSET_NAME"       // Asset name field.
 	WorkspaceSelectionConditionStringFieldAssetKind       WorkspaceSelectionConditionStringField = "ASSET_KIND"       // Asset kind field.
 	WorkspaceSelectionConditionStringFieldTechnology      WorkspaceSelectionConditionStringField = "TECHNOLOGY"       // Technology field.
+	WorkspaceSelectionConditionStringFieldPlatformId      WorkspaceSelectionConditionStringField = "PLATFORM_ID"      // Platform ID field. Matches when any of the asset's platform IDs satisfies the condition; NOT_EQUAL matches when none of them equals a value.
 )
 
 // WorkspaceSelectionConditionStringOperator represents workspace selection condition string operators.

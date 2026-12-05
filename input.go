@@ -6294,6 +6294,8 @@ type RelatedAssetFilterInput struct {
 	State *[]AssetState `json:"state,omitempty" tfgen:"required=0"`
 	// Filter related assets by managed status. (Optional.)
 	Managed *Boolean `json:"managed,omitempty" tfgen:"required=0"`
+	// Filter related assets by labels. Entries OR together, as in assets(labels:). (Optional.)
+	Labels *[]KeyValueInput `json:"labels,omitempty" tfgen:"required=0"`
 }
 
 // RelatedAssetScopeInput represents widens an asset-scoped list to the asset's related assets, for example a domain namespace and its hosts. The list's scope must be an asset MRN.
