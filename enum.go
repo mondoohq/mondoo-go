@@ -1182,6 +1182,10 @@ const (
 	ClientIntegrationTypeAzureDevopsRepos          ClientIntegrationType = "AZURE_DEVOPS_REPOS"
 	ClientIntegrationTypeAction1                   ClientIntegrationType = "ACTION1"
 	ClientIntegrationTypeActiveDirectory           ClientIntegrationType = "ACTIVE_DIRECTORY"
+	ClientIntegrationTypeSupabase                  ClientIntegrationType = "SUPABASE"
+	ClientIntegrationTypeOpenai                    ClientIntegrationType = "OPENAI"
+	ClientIntegrationTypeAnthropic                 ClientIntegrationType = "ANTHROPIC"
+	ClientIntegrationTypeNeon                      ClientIntegrationType = "NEON"
 )
 
 // ComparisonOperator represents comparison operators for filtering.
@@ -1390,6 +1394,11 @@ const (
 	CredentialV2KindTeamsWebhook             CredentialV2Kind = "TEAMS_WEBHOOK"               // A Microsoft Teams Workflows (Power Automate) webhook URL. Anyone with the URL can run the flow. The host and flow id are read from the URL by the server.
 	CredentialV2KindTelegramBotToken         CredentialV2Kind = "TELEGRAM_BOT_TOKEN"          // A Telegram Bot API token. Anyone with the token controls the bot. The bot id is read from the token by the server.
 	CredentialV2KindAction1                  CredentialV2Kind = "ACTION1"                     // An Action1 API client id and secret, for the Action1 fleet-scan integration. The region is the integration's, not the credential's.
+	CredentialV2KindSupabaseAccessToken      CredentialV2Kind = "SUPABASE_ACCESS_TOKEN"       // Supabase Management API access token: a personal access token or an OAuth access token. For the Supabase scan integration.
+	CredentialV2KindSupabaseOauth            CredentialV2Kind = "SUPABASE_OAUTH"              // A Supabase connection made through the Mondoo Supabase OAuth app: the read-only grant for one organization. Created by the server when the customer connects Supabase; it cannot be created or rotated from a form. Reconnect the integration to renew it.
+	CredentialV2KindOpenaiAdminApiKey        CredentialV2Kind = "OPENAI_ADMIN_API_KEY"        // OpenAI admin API key (sk-admin-...). Reads the organization's users, projects, keys and limits, for the OpenAI scan integration. Not a project key.
+	CredentialV2KindAnthropicAdminApiKey     CredentialV2Kind = "ANTHROPIC_ADMIN_API_KEY"     // Anthropic admin API key (sk-ant-admin...). Reads the organization's users, workspaces, keys and limits, for the Anthropic scan integration. Not the Claude API key that ANTHROPIC holds.
+	CredentialV2KindNeonApiKey               CredentialV2Kind = "NEON_API_KEY"                // Neon API key: a personal, organization or project-scoped key. For the Neon scan integration.
 )
 
 // CredentialV2OrderField represents field to order typed credentials by.
@@ -1467,6 +1476,10 @@ const (
 	CredentialV2SecretFieldTeamsWebhook             CredentialV2SecretField = "TEAMS_WEBHOOK"
 	CredentialV2SecretFieldTelegramBotToken         CredentialV2SecretField = "TELEGRAM_BOT_TOKEN"
 	CredentialV2SecretFieldAction1                  CredentialV2SecretField = "ACTION1"
+	CredentialV2SecretFieldSupabaseAccessToken      CredentialV2SecretField = "SUPABASE_ACCESS_TOKEN"
+	CredentialV2SecretFieldOpenaiAdminApiKey        CredentialV2SecretField = "OPENAI_ADMIN_API_KEY"
+	CredentialV2SecretFieldAnthropicAdminApiKey     CredentialV2SecretField = "ANTHROPIC_ADMIN_API_KEY"
+	CredentialV2SecretFieldNeonApiKey               CredentialV2SecretField = "NEON_API_KEY"
 )
 
 // CrowdstrikeFalconFindingType represents kinds of CrowdStrike Falcon findings an integration imports.
@@ -4500,6 +4513,7 @@ const (
 	ICON_IDSFastdmg                                 ICON_IDS = "FASTDMG"
 	ICON_IDSFastfetchCli                            ICON_IDS = "FASTFETCH_CLI"
 	ICON_IDSFastlane                                ICON_IDS = "FASTLANE"
+	ICON_IDSFastly                                  ICON_IDS = "FASTLY"
 	ICON_IDSFastmail                                ICON_IDS = "FASTMAIL"
 	ICON_IDSFastpictureviewerProfessional           ICON_IDS = "FASTPICTUREVIEWER_PROFESSIONAL"
 	ICON_IDSFastpotato                              ICON_IDS = "FASTPOTATO"
@@ -10412,6 +10426,10 @@ const (
 	IntegrationTypeAzureDevopsRepos          IntegrationType = "AZURE_DEVOPS_REPOS"
 	IntegrationTypeAction1                   IntegrationType = "ACTION1"
 	IntegrationTypeActiveDirectory           IntegrationType = "ACTIVE_DIRECTORY"
+	IntegrationTypeSupabase                  IntegrationType = "SUPABASE"
+	IntegrationTypeOpenai                    IntegrationType = "OPENAI"
+	IntegrationTypeAnthropic                 IntegrationType = "ANTHROPIC"
+	IntegrationTypeNeon                      IntegrationType = "NEON"
 )
 
 // InterconnectionEdgeType represents edge type in the asset interconnection graph.
@@ -11146,6 +11164,7 @@ type PlanDecisionPrefillSource string
 const (
 	PlanDecisionPrefillSourceAssetOverride PlanDecisionPrefillSource = "ASSET_OVERRIDE" // The asset's own override of the property, set by someone with policy-edit rights.
 	PlanDecisionPrefillSourceLinkedAnswer  PlanDecisionPrefillSource = "LINKED_ANSWER"  // The answer of a linked decision on the asset that asks for the same property.
+	PlanDecisionPrefillSourceHostContext   PlanDecisionPrefillSource = "HOST_CONTEXT"   // The value the asset's last scan suggests (`PlanDecision.hostContext`), such as the users that log in over SSH with a key. The weakest source: an asset override or a linked answer replaces it, and a person still confirms it.
 )
 
 // PlanDeliveryBundleKind represents whether an asset's queued steps go out as one delivery (ADR-290 §3).
@@ -11347,6 +11366,19 @@ const (
 	PlanGoalKindSla              PlanGoalKind = "SLA"               // Every finding past its SLA deadline or about to be, nearest deadline first.
 )
 
+// PlanHostContextOutcome represents what a host-context rule concluded.
+type PlanHostContextOutcome string
+
+// What a host-context rule concluded.
+const (
+	PlanHostContextOutcomeNoOpinion     PlanHostContextOutcome = "NO_OPINION"     // The rule had nothing to add; the fix's own risk class decides.
+	PlanHostContextOutcomeApply         PlanHostContextOutcome = "APPLY"          // The asset's facts show the fix is safe there.
+	PlanHostContextOutcomeManual        PlanHostContextOutcome = "MANUAL"         // A person applies the fix deliberately on this asset, having checked what the reason names.
+	PlanHostContextOutcomeSetValue      PlanHostContextOutcome = "SET_VALUE"      // The facts suggest a value for a fix whose value a person chooses.
+	PlanHostContextOutcomeNotApplicable PlanHostContextOutcome = "NOT_APPLICABLE" // The fix has nothing to apply to on this asset.
+	PlanHostContextOutcomeApprove       PlanHostContextOutcome = "APPROVE"        // The fix is applied only with a person's explicit approval on this asset: it can end a login that works today there, or the facts cannot show that it does not. The plan asks for it as an open decision. On a step, the person approved it.
+)
+
 // PlanImpactUnavailableReason represents why a plan's score figures are absent.
 type PlanImpactUnavailableReason string
 
@@ -11406,6 +11438,9 @@ const (
 	PlanOutOfScopeReasonResolutionChanged              PlanOutOfScopeReason = "RESOLUTION_CHANGED"                // The change was re-resolved between the plan the caller reviewed and the run, so what would have been dispatched is not what was approved. Only reachable from running a plan: every step carries the resolution the plan was built on, and a step whose ActionSet was re-resolved since is refused at run time and again at hand-over. Refusing rather than dispatching is the point: a plan that grows or shifts at run time has moved the decision after the approval (RFC-234). Re-read the plan and confirm the change it now describes.
 	PlanOutOfScopeReasonDispatchFailed                 PlanOutOfScopeReason = "DISPATCH_FAILED"                   // Everything about the step was right and handing it to the actuating system failed. Only reachable from `runPlan`. Distinct from every reason above, which are answers about the fleet or about us: this one is a transport failure against a change that resolved, an actuator that was selected and a delivery path that accepted it. Retrying the same step unchanged is the correct response, which is true of no other value here except `ACTUATOR_UNAVAILABLE`.
 	PlanOutOfScopeReasonClosed                         PlanOutOfScopeReason = "CLOSED"                            // The phase was closed by hand before this step was handed over. Nothing was applied.
+	PlanOutOfScopeReasonHostContextChanged             PlanOutOfScopeReason = "HOST_CONTEXT_CHANGED"              // A check fix a run held back because the asset changed: an assumption the plan verified (`ActionStep.hostContext.assumptions`) is false on the asset's last scan, read again when the phase ran. The detail names the evidence as the plan saw it and as the run found it, with both scan times, then what that means for the fix. Only this reason says the asset changed. Nothing was applied: a fix that now does not apply is `REMOVED_NOT_APPLICABLE`; one that is now a risk is `NEVER_DISPATCHED`, and a remainder checks it again.
+	PlanOutOfScopeReasonAssumptionNotMet               PlanOutOfScopeReason = "ASSUMPTION_NOT_MET"                // A check fix a run held back because an assumption the plan did not verify proved false: the plan's scan did not record it, or plan mode's rule has since been corrected (the asset need not have changed). The detail names the assumption, why it was not verified, and what shows it false. Nothing was applied; the outcome is as for `HOST_CONTEXT_CHANGED`.
+	PlanOutOfScopeReasonAssumptionUnverified           PlanOutOfScopeReason = "ASSUMPTION_UNVERIFIED"             // A check fix a run held back because an assumption it rests on still cannot be verified: the asset's last scan did not record the facts, is too old, or could not be read. The detail names the assumption and why. Nothing was applied; a remainder checks it again.
 	PlanOutOfScopeReasonRemovedByHand                  PlanOutOfScopeReason = "REMOVED_BY_HAND"                   // Taken out of the draft by hand (`editPlan`). A decision not to deal with something is itself a decision worth keeping, so it is recorded — who, when and why — and can be restored while the phase is undispatched.
 	PlanOutOfScopeReasonExceptionFailed                PlanOutOfScopeReason = "EXCEPTION_FAILED"                  // An exception step whose exception the Exceptions system did not apply, e.g. because the person running the plan may not create exceptions. Nothing was changed; `runPlanExceptions` tries again.
 	PlanOutOfScopeReasonExceptionNeedsEndDate          PlanOutOfScopeReason = "EXCEPTION_NEEDS_END_DATE"          // An exception step without an end date, in a space that accepts no exception without one. Nothing was applied. The exception's `check` shows it before the run; afterwards `runPlanExceptions(validUntil:)` applies it with an end date.
@@ -11560,7 +11595,7 @@ type PlanRebootPolicyKind string
 // Whether Mondoo restarts a device whose fix waits for a restart (ADR-223 § 4).
 const (
 	PlanRebootPolicyKindNone  PlanRebootPolicyKind = "NONE"  // Mondoo never restarts a device. The step stays EXECUTED_RESTART_PENDING until the device restarts on its own.
-	PlanRebootPolicyKindGrace PlanRebootPolicyKind = "GRACE" // When graceHours have passed since the fix reported its pending restart and no restart was observed, Mondoo restarts the device with a notice.
+	PlanRebootPolicyKindGrace PlanRebootPolicyKind = "GRACE" // When graceHours have passed since the fix reported its pending restart and no restart was observed, Mondoo restarts the device with a notice. A grace of 0 restarts it as soon as the fix reports the pending restart.
 )
 
 // PlanRevertDirection represents which way a revert goes.
