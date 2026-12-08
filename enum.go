@@ -11677,7 +11677,7 @@ const (
 	PlanStateProposed  PlanState = "PROPOSED"  // Suggested by the platform; nobody has taken it up.
 	PlanStateDraft     PlanState = "DRAFT"     // Being built. Read-only towards the outside world.
 	PlanStateFinal     PlanState = "FINAL"     // Authoring is closed. Only a final plan can run.
-	PlanStateDismissed PlanState = "DISMISSED" // A proposal someone set aside.
+	PlanStateDismissed PlanState = "DISMISSED" // A proposal someone set aside, or a draft someone closed (`closePlan`) before it ran. See `Plan.closed`.
 )
 
 // PlanStepExecution represents whether an ActionStep's delivery ran the change (ADR-190).
@@ -12457,6 +12457,18 @@ const (
 	StepProtectionKindRunningVersionCheck StepProtectionKind = "RUNNING_VERSION_CHECK" // The script checks that the running version is the installed one before it reports success.
 	StepProtectionKindRollback            StepProtectionKind = "ROLLBACK"              // The script puts the previous version back when the change does not verify.
 	StepProtectionKindUndo                StepProtectionKind = "UNDO"                  // The delivery keeps, on the device, what a hardening fix changed and how it was before, so the step can be restored.
+)
+
+// StepRestoreState represents where the restore of a delivered step stands.
+type StepRestoreState string
+
+// Where the restore of a delivered step stands.
+const (
+	StepRestoreStateRequested         StepRestoreState = "REQUESTED"          // Asked for; the restore has not started yet.
+	StepRestoreStateRunning           StepRestoreState = "RUNNING"            // The restore is running on the device.
+	StepRestoreStateRestored          StepRestoreState = "RESTORED"           // Everything the step's fix changed that the device kept a copy of was put back.
+	StepRestoreStatePartiallyRestored StepRestoreState = "PARTIALLY_RESTORED" // Some of it was put back, and some was not; `reason` says why.
+	StepRestoreStateFailed            StepRestoreState = "FAILED"             // Nothing was put back; `reason` says why.
 )
 
 // Technology represents coarse technology bucket for filtering and grouping remediations.
