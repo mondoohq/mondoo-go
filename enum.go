@@ -10146,6 +10146,7 @@ const (
 	ICON_IDSYuanbao                                 ICON_IDS = "YUANBAO"
 	ICON_IDSYubico                                  ICON_IDS = "YUBICO"
 	ICON_IDSYubiswitch                              ICON_IDS = "YUBISWITCH"
+	ICON_IDSYugabytedb                              ICON_IDS = "YUGABYTEDB"
 	ICON_IDSYugaLabs                                ICON_IDS = "YUGA_LABS"
 	ICON_IDSYugen                                   ICON_IDS = "YUGEN"
 	ICON_IDSYujitach                                ICON_IDS = "YUJITACH"
@@ -10499,23 +10500,16 @@ const (
 	IntuneRemediationRefusalReasonScriptBudgetExhausted          IntuneRemediationRefusalReason = "SCRIPT_BUDGET_EXHAUSTED"             // Creating the script(s) would exceed Intune's per-tenant health-script limit (200, counting every script in the tenant); nothing is created.
 )
 
-// InvitationOrderField represents field to order invitations by.
-type InvitationOrderField string
+// InvitationScopeKind represents what an invitation is to, or what that belongs to.
+type InvitationScopeKind string
 
-// Field to order invitations by.
+// What an invitation is to, or what that belongs to.
 const (
-	InvitationOrderFieldCreated InvitationOrderField = "CREATED"
-)
-
-// InvitationState represents state of an invitation.
-type InvitationState string
-
-// State of an invitation.
-const (
-	InvitationStatePending  InvitationState = "PENDING"
-	InvitationStateAccepted InvitationState = "ACCEPTED"
-	InvitationStateDeclined InvitationState = "DECLINED"
-	InvitationStateCanceled InvitationState = "CANCELED"
+	InvitationScopeKindOrganization InvitationScopeKind = "ORGANIZATION" // An organization.
+	InvitationScopeKindSpace        InvitationScopeKind = "SPACE"        // A space.
+	InvitationScopeKindTeam         InvitationScopeKind = "TEAM"         // A team.
+	InvitationScopeKindWorkspace    InvitationScopeKind = "WORKSPACE"    // A workspace in a space.
+	InvitationScopeKindPolicy       InvitationScopeKind = "POLICY"       // A policy.
 )
 
 // JiraAuthMethod represents how the Jira ticketing integration authenticates with Jira.
@@ -12462,6 +12456,7 @@ const (
 	StepProtectionKindVolumeSnapshot      StepProtectionKind = "VOLUME_SNAPSHOT"       // A Volume Shadow Copy of the affected volumes before the install (Windows).
 	StepProtectionKindRunningVersionCheck StepProtectionKind = "RUNNING_VERSION_CHECK" // The script checks that the running version is the installed one before it reports success.
 	StepProtectionKindRollback            StepProtectionKind = "ROLLBACK"              // The script puts the previous version back when the change does not verify.
+	StepProtectionKindUndo                StepProtectionKind = "UNDO"                  // The delivery keeps, on the device, what a hardening fix changed and how it was before, so the step can be restored.
 )
 
 // Technology represents coarse technology bucket for filtering and grouping remediations.
