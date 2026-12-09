@@ -1816,6 +1816,9 @@ const (
 	FindingFilterTypeSoftwareMrn     FindingFilterType = "SOFTWARE_MRN"     // Filter vulnerabilities by software MRN.
 	FindingFilterTypeRiskFactors     FindingFilterType = "RISK_FACTORS"     // Filter by risk factor.
 	FindingFilterTypeDetectionSource FindingFilterType = "DETECTION_SOURCE" // Filter by detection source (cnspec vs third-party scanners — SentinelOne, MS Defender, CrowdStrike Falcon, etc.). Values are VexSourceName strings.
+	FindingFilterTypePlatform        FindingFilterType = "PLATFORM"         // Filter by the platform name of the findings' assets. Values are what FindingsFilter.assetPlatforms takes.
+	FindingFilterTypeAssetName       FindingFilterType = "ASSET_NAME"       // Filter by the name of the findings' assets. Values are what FindingsFilter.assetNames takes. Honors limit (default 50, at most 500).
+	FindingFilterTypeAssetLabels     FindingFilterType = "ASSET_LABELS"     // Filter by the labels of the findings' assets. Each value is a one-key JSON object ({"key":"value"}) and its label is key:value, as the LABELS asset filter suggestions return them. Honors limit (default 50, at most 500).
 )
 
 // FindingGroupsOrderField represents finding groups order field.
