@@ -492,6 +492,15 @@ const (
 	ArdBrowseSortRiskCategory ArdBrowseSort = "RISK_CATEGORY" // Discretized risk rating (critical / high / medium / low / none) instead of the raw worst score, so a `thenBy` key can meaningfully break ties within a rating. DESC = most critical rating first; names with no score sort last either way. The `ArdEntityOrderField` twin is RISK_CATEGORY, and the two rank identically.
 )
 
+// ArdCveOrderField represents fields ArdEntity.cves can be ordered by.
+type ArdCveOrderField string
+
+// Fields ArdEntity.cves can be ordered by.
+const (
+	ArdCveOrderFieldId    ArdCveOrderField = "ID"    // The CVE id, compared as text.
+	ArdCveOrderFieldScore ArdCveOrderField = "SCORE" // The CVSS base score from MVD. A CVE without a score sorts last either way, ties break by id in the same direction.
+)
+
 // ArdEntityKind represents the shape of an ARD entity — which of the three row kinds it is. `kind`, NOT `grouping`, is what tells a terminal resource from a navigational node: LEAF and SPINE both report `grouping: null` because both are grouping-independent.
 type ArdEntityKind string
 
@@ -514,6 +523,7 @@ const (
 	ArdEntityOrderFieldCost         ArdEntityOrderField = "COST"          // Rolled-up llm-model spend (ArdAggregation.modelUsageStats.costMicroUsd). DESC = most expensive first. An entity with no reported usage ranks as 0 — it stays in the page, at the bottom. Meaningful only for `type: "llm-model"`.
 	ArdEntityOrderFieldTotalTokens  ArdEntityOrderField = "TOTAL_TOKENS"  // Rolled-up llm-model token volume: input + output + cache-read + cache-creation (web search requests are not tokens and are excluded). DESC = heaviest first; no reported usage ranks as 0. Meaningful only for `type: "llm-model"`.
 	ArdEntityOrderFieldVersion      ArdEntityOrderField = "VERSION"       // Version order over the entity's `version` dimension — epoch, then release, then prerelease-vs-revision, never lexical. ASC = oldest first. For listing one product's versions (`ArdEntity.children` of a name node); an entity with no version ranks below every version.
+	ArdEntityOrderFieldCveCount     ArdEntityOrderField = "CVE_COUNT"     // Distinct CVE count (ArdAggregation.cveCount), for listing one product's versions by CVEs. DESC = most CVEs first. An entity with no CVEs, or whose scope has no count yet, ranks as 0 — it stays in the page, at the bottom. Meaningful for software, and meant for a product's children (`ArdEntity.children` of a name node): the order is computed from the stored stats, not indexed, so do not use it to page a whole type.
 )
 
 // ArdRefreshStatus represents where a scope's ARD refresh is in its lifecycle.
@@ -1582,6 +1592,17 @@ const (
 	DocumentFormatPdf   DocumentFormat = "PDF"
 	DocumentFormatCsv   DocumentFormat = "CSV"
 	DocumentFormatJsonl DocumentFormat = "JSONL"
+)
+
+// DocumentOrderField represents fields listDocuments can be ordered by. The document MRN breaks ties, so paging stays stable.
+type DocumentOrderField string
+
+// Fields listDocuments can be ordered by. The document MRN breaks ties, so paging stays stable.
+const (
+	DocumentOrderFieldRequestedAt DocumentOrderField = "REQUESTED_AT" // When the document was requested.
+	DocumentOrderFieldName        DocumentOrderField = "NAME"         // The document name.
+	DocumentOrderFieldType        DocumentOrderField = "TYPE"         // The document type.
+	DocumentOrderFieldStatus      DocumentOrderField = "STATUS"       // The document status.
 )
 
 // DocumentStatus represents document status.
