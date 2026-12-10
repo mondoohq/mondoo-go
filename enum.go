@@ -12432,6 +12432,65 @@ const (
 	SoftwareUpgradeTargetLatestSecurity  SoftwareUpgradeTarget = "LATEST_SECURITY"  // The advisory fixed version alone — the security update and nothing more. RFC-232's "override down" smaller step, for a fleet that takes security updates only.
 )
 
+// SpaceConfigChangeType represents what a copy does to one item in a target space.
+type SpaceConfigChangeType string
+
+// What a copy does to one item in a target space.
+const (
+	SpaceConfigChangeTypeAdd    SpaceConfigChangeType = "ADD"    // The target does not have the item. The copy adds it.
+	SpaceConfigChangeTypeUpdate SpaceConfigChangeType = "UPDATE" // The target has the item in another state or version. The copy changes it.
+	SpaceConfigChangeTypeRemove SpaceConfigChangeType = "REMOVE" // The source does not have the item. The copy removes it from the target.
+	SpaceConfigChangeTypeSkip   SpaceConfigChangeType = "SKIP"   // The copy leaves the item out. The note says why.
+)
+
+// SpaceConfigConflictMode represents what a copy does when the target space has an item in a different state.
+type SpaceConfigConflictMode string
+
+// What a copy does when the target space has an item in a different state.
+const (
+	SpaceConfigConflictModeOverwrite  SpaceConfigConflictMode = "OVERWRITE"   // The target takes the state of the source. This is the default.
+	SpaceConfigConflictModeKeepTarget SpaceConfigConflictMode = "KEEP_TARGET" // The target keeps its state.
+)
+
+// SpaceConfigCustomContentMode represents what a copy does with content that was uploaded into the source space (custom policies, query packs and frameworks).
+type SpaceConfigCustomContentMode string
+
+// What a copy does with content that was uploaded into the source space (custom policies, query packs and frameworks).
+const (
+	SpaceConfigCustomContentModeCopy SpaceConfigCustomContentMode = "COPY" // Copy it into the target space. The copy is independent of the original. This is the default.
+	SpaceConfigCustomContentModeSkip SpaceConfigCustomContentMode = "SKIP" // Leave it out and report it as skipped.
+)
+
+// SpaceConfigKind represents one kind of space configuration that can be copied.
+type SpaceConfigKind string
+
+// One kind of space configuration that can be copied.
+const (
+	SpaceConfigKindPolicies   SpaceConfigKind = "POLICIES"    // Policies assigned to the space, with their state (enabled or preview).
+	SpaceConfigKindQueryPacks SpaceConfigKind = "QUERY_PACKS" // Query packs assigned to the space, with their state.
+	SpaceConfigKindFrameworks SpaceConfigKind = "FRAMEWORKS"  // Compliance frameworks of the space, with their state (active or preview).
+	SpaceConfigKindExceptions SpaceConfigKind = "EXCEPTIONS"  // Exceptions that apply to the whole space. Exceptions on single assets are never copied.
+)
+
+// SpaceConfigRemovalMode represents what a copy does with items that the target space has and the source space does not.
+type SpaceConfigRemovalMode string
+
+// What a copy does with items that the target space has and the source space does not.
+const (
+	SpaceConfigRemovalModeKeepExtra SpaceConfigRemovalMode = "KEEP_EXTRA" // Leave them. This is the default.
+	SpaceConfigRemovalModeMirror    SpaceConfigRemovalMode = "MIRROR"     // Remove them, so that the target matches the source. Uploaded content is unassigned, never deleted.
+)
+
+// SpaceConfigurationCopyState represents the state of a copy, or of one target space in a copy.
+type SpaceConfigurationCopyState string
+
+// The state of a copy, or of one target space in a copy.
+const (
+	SpaceConfigurationCopyStateRunning SpaceConfigurationCopyState = "RUNNING" // The copy is still running.
+	SpaceConfigurationCopyStateDone    SpaceConfigurationCopyState = "DONE"    // The copy finished and every selected kind was applied.
+	SpaceConfigurationCopyStateFailed  SpaceConfigurationCopyState = "FAILED"  // The copy finished and at least one kind or target space failed.
+)
+
 // SpaceOrderField represents field to order spaces by.
 type SpaceOrderField string
 
