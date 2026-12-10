@@ -12359,6 +12359,16 @@ const (
 	ServiceAccountOrderFieldCreatedAt ServiceAccountOrderField = "CREATED_AT" // Order by creation time.
 )
 
+// ServiceAccountScopeKind represents kind of scope that owns a service account.
+type ServiceAccountScopeKind string
+
+// Kind of scope that owns a service account.
+const (
+	ServiceAccountScopeKindSpace        ServiceAccountScopeKind = "SPACE"        // A space.
+	ServiceAccountScopeKindOrganization ServiceAccountScopeKind = "ORGANIZATION" // An organization.
+	ServiceAccountScopeKindPlatform     ServiceAccountScopeKind = "PLATFORM"     // The platform (Mondoo-internal service accounts).
+)
+
 // Severity represents possible severities.
 type Severity string
 
