@@ -499,6 +499,7 @@ type ArdCveOrderField string
 const (
 	ArdCveOrderFieldId    ArdCveOrderField = "ID"    // The CVE id, compared as text.
 	ArdCveOrderFieldScore ArdCveOrderField = "SCORE" // The CVSS base score from MVD. A CVE without a score sorts last either way, ties break by id in the same direction.
+	ArdCveOrderFieldRisk  ArdCveOrderField = "RISK"  // Mondoo risk: the scope's aggregate risk of the CVE as `ArdCve.aggregateScore.riskValue` shows it (0-100, higher is worse), which already folds in CVSS, EPSS and exploit data. DESC lists the highest risk first. It is scope-wide, not specific to this version. A CVE without a score yet sorts last either way, ties break by id in the same direction.
 )
 
 // ArdEntityKind represents the shape of an ARD entity — which of the three row kinds it is. `kind`, NOT `grouping`, is what tells a terminal resource from a navigational node: LEAF and SPINE both report `grouping: null` because both are grouping-independent.
