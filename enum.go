@@ -525,6 +525,7 @@ const (
 	ArdEntityOrderFieldTotalTokens  ArdEntityOrderField = "TOTAL_TOKENS"  // Rolled-up llm-model token volume: input + output + cache-read + cache-creation (web search requests are not tokens and are excluded). DESC = heaviest first; no reported usage ranks as 0. Meaningful only for `type: "llm-model"`.
 	ArdEntityOrderFieldVersion      ArdEntityOrderField = "VERSION"       // Version order over the entity's `version` dimension — epoch, then release, then prerelease-vs-revision, never lexical. ASC = oldest first. For listing one product's versions (`ArdEntity.children` of a name node); an entity with no version ranks below every version.
 	ArdEntityOrderFieldCveCount     ArdEntityOrderField = "CVE_COUNT"     // Distinct CVE count (ArdAggregation.cveCount), for listing one product's versions by CVEs. DESC = most CVEs first. An entity with no CVEs, or whose scope has no count yet, ranks as 0 — it stays in the page, at the bottom. Meaningful for software, and meant for a product's children (`ArdEntity.children` of a name node): the order is computed from the stored stats, not indexed, so do not use it to page a whole type.
+	ArdEntityOrderFieldPort         ArdEntityOrderField = "PORT"          // Numeric order over the entity's `port` dimension, so 443 sorts before 27017 (NAME orders "tcp/27017/…" first, as text). ASC = lowest port first. An entity with no `port` dimension (a by-service or by-category node) ranks below every port in either direction. Meaningful for `type: "port"`: its leaves, and the `port` level of `by-port`.
 )
 
 // ArdRefreshStatus represents where a scope's ARD refresh is in its lifecycle.
@@ -1575,6 +1576,15 @@ const (
 	DeviceTypeUnknown     DeviceType = "UNKNOWN"
 )
 
+// DigitaloceanIntegrationType represents what a DigitalOcean integration scans.
+type DigitaloceanIntegrationType string
+
+// What a DigitalOcean integration scans.
+const (
+	DigitaloceanIntegrationTypeAccount DigitaloceanIntegrationType = "ACCOUNT" // everything the token reaches: the whole team.
+	DigitaloceanIntegrationTypeProject DigitaloceanIntegrationType = "PROJECT" // only the resources assigned to the projects listed in projects.
+)
+
 // DiscoveryProvider represents integration provider whose discovery targets can be listed.
 type DiscoveryProvider string
 
@@ -2265,8 +2275,9 @@ type GitlabIntegrationType string
 
 // Gitlab integration type.
 const (
-	GitlabIntegrationTypeGroup GitlabIntegrationType = "GROUP" // denotes a limiting group for the integration, we do not want to discover groups not related to this group.
-	GitlabIntegrationTypeNone  GitlabIntegrationType = "NONE"  // nothing is limited, discover all groups.
+	GitlabIntegrationTypeGroup   GitlabIntegrationType = "GROUP"   // denotes a limiting group for the integration, we do not want to discover groups not related to this group.
+	GitlabIntegrationTypeNone    GitlabIntegrationType = "NONE"    // nothing is limited, discover all groups.
+	GitlabIntegrationTypeProject GitlabIntegrationType = "PROJECT" // only the projects listed in projects are scanned, not the rest of their groups.
 )
 
 // GoogleSccFindingType represents kind of Google Security Command Center finding to import.
@@ -10909,6 +10920,15 @@ const (
 	OAuthClientKindFirstParty OAuthClientKind = "FIRST_PARTY" // The Mondoo CLI (cnspec, mql, xgrep).
 	OAuthClientKindCimd       OAuthClientKind = "CIMD"        // A client whose client_id is the URL of a metadata document it publishes. The server fetched the document from that URL, so its host is verified; its name is not.
 	OAuthClientKindDcr        OAuthClientKind = "DCR"         // A client that registered itself. Nothing about it is verified.
+)
+
+// OciIntegrationType represents what an OCI integration scans.
+type OciIntegrationType string
+
+// What an OCI integration scans.
+const (
+	OciIntegrationTypeTenancy     OciIntegrationType = "TENANCY"     // the whole tenancy: the tenancy asset and every resource in it.
+	OciIntegrationTypeCompartment OciIntegrationType = "COMPARTMENT" // only the resources in the compartments listed in compartments.
 )
 
 // OrderDirection represents defines the possible directions in which to sort a list of items.
