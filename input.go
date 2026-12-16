@@ -595,7 +595,7 @@ type ApproveWorkflowStepInput struct {
 	Data *Map `json:"data,omitempty" tfgen:"required=0"`
 }
 
-// ArdAssetOrder represents ordering applied to ArdEntity.assets.
+// ArdAssetOrder represents ordering applied to ArdEntity.assets and ArdEntity.assetLinks.
 type ArdAssetOrder struct {
 	// (Required.)
 	Direction OrderDirection `json:"direction" tfgen:"required=1"`
