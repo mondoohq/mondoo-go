@@ -12699,8 +12699,9 @@ type UnavailableFixReason string
 
 // Why a fixed version the advisory names cannot be reached by an installed package.
 const (
-	UnavailableFixReasonOtherSeries UnavailableFixReason = "OTHER_SERIES" // The fixed version belongs to a release series the installed package cannot move to by updating, for example fixed in 3.16.0 while 3.14 is installed.
-	UnavailableFixReasonNotReleased UnavailableFixReason = "NOT_RELEASED" // The fixed version is named by the advisory but has not been released yet.
+	UnavailableFixReasonOtherSeries      UnavailableFixReason = "OTHER_SERIES"        // The fixed version belongs to a release series the installed package cannot move to by updating, for example fixed in 3.16.0 while 3.14 is installed.
+	UnavailableFixReasonNotReleased      UnavailableFixReason = "NOT_RELEASED"        // The fixed version is named by the advisory but has not been released yet.
+	UnavailableFixReasonOwnedByOsPackage UnavailableFixReason = "OWNED_BY_OS_PACKAGE" // The fixed version exists upstream, but the files belong to an operating system package from a third party. No version of that package that contains the fix is known.
 )
 
 // UnscannableAssetKind represents unscannableAssetKind is what an unscannable resource is.
