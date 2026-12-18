@@ -1257,6 +1257,7 @@ const (
 	ContentSearchResultItemOrderFieldName          ContentSearchResultItemOrderField = "NAME"
 	ContentSearchResultItemOrderFieldAssignedScope ContentSearchResultItemOrderField = "ASSIGNED_SCOPE" // Order by where the policy is assigned/inherited from, following the platform -> organization -> space -> unassigned hierarchy.
 	ContentSearchResultItemOrderFieldAction        ContentSearchResultItemOrderField = "ACTION"         // Order by assignment/scoring state: Active (Scored) -> Ignore (Preview) -> unassigned.
+	ContentSearchResultItemOrderFieldQueries       ContentSearchResultItemOrderField = "QUERIES"        // Order by the number of queries (statistics.queries).
 )
 
 // ControlScoreOrderField represents control Score order field.
