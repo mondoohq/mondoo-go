@@ -490,6 +490,7 @@ const (
 	ArdBrowseSortFreshness    ArdBrowseSort = "FRESHNESS"     // Freshness marker (reserved; populated in a follow-up).
 	ArdBrowseSortVersionCount ArdBrowseSort = "VERSION_COUNT" // Distinct in-scope versions of the name.
 	ArdBrowseSortRiskCategory ArdBrowseSort = "RISK_CATEGORY" // Discretized risk rating (critical / high / medium / low / none) instead of the raw worst score, so a `thenBy` key can meaningfully break ties within a rating. DESC = most critical rating first; names with no score sort last either way. The `ArdEntityOrderField` twin is RISK_CATEGORY, and the two rank identically.
+	ArdBrowseSortFirstSeen    ArdBrowseSort = "FIRST_SEEN"    // When Mondoo first saw the name in the scope (`ArdBrowseRow.firstSeen`; not the install date). ASC = oldest first. Names that were already there when Mondoo started tracking the scope (`ArdBrowseConnection.firstSeenTrackingSince`) rank as the oldest; names with no first-seen data yet sort last either way (see `ArdBrowseConnection.firstSeenDataPending`).
 )
 
 // ArdCveOrderField represents fields ArdEntity.cves can be ordered by.
