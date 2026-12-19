@@ -2696,7 +2696,7 @@ type CveTrendsOrder struct {
 // DataQueryFilter represents data query filters.
 type DataQueryFilter struct {
 
-	// Optional query terms. Will return only vulnerabilities containing the term in their MRN. (Optional.)
+	// Optional search terms. For an asset's data queries, every term must match the query's title, description or MRN, ignoring case. For one query across a space or workspace, the terms search the assets. (Optional.)
 	QueryTerms *[]String `json:"queryTerms,omitempty" tfgen:"required=0"`
 	// Filter the result by a query mrn. (Optional.)
 	QueryMrn *String `json:"queryMrn,omitempty" tfgen:"required=0"`
@@ -3897,7 +3897,7 @@ type GithubTicketingConfigurationOptionsInput struct {
 	// Whether to auto-create tickets. (Required.)
 	AutoCreateTickets Boolean `json:"autoCreateTickets" tfgen:"required=1"`
 
-	// The GitHub Enterprise Server URL, e.g. https://github.acme.com. Optional; empty means github.com. Supplied inline only when supplying a token inline. Omit it when supplying credentialMrn instead: a token issued by one server is only valid against that server, so on that path the credential owns the URL. On a credential-backed integration this is a mirror of the credential's base URL, kept in step by the server. Supplying it on update together with a token moves the integration — and the credential it references — to a different server; without a token it is ignored. Moving one to a different server without a token is a relink. (Optional.)
+	// The GitHub Enterprise Server URL, e.g. https://github.acme.com. Optional; empty means github.com. Supplied inline only when supplying a token inline. Omit it when supplying credentialMrn instead: a token issued by one server is only valid against that server, so on that path the credential owns the URL. On a credential-backed integration this is a mirror of the credential's base URL, kept in step by the server. Supplying it on update together with a token moves the integration — and the credential it references — to a different server; without a token it is ignored. Supplying an empty string together with a token moves both to github.com, while omitting the field leaves the server unchanged. Moving one to a different server without a token is a relink. (Optional.)
 	EnterpriseUrl *String `json:"enterpriseUrl,omitempty" tfgen:"required=0"`
 	// The GitHub API token. Optional: supply either this or credentialMrn. Required on create unless credentialMrn is supplied. On update, omitting it keeps the current token. (Optional.)
 	Token *String `json:"token,omitempty" tfgen:"required=0"`
@@ -3926,7 +3926,7 @@ type GitlabConfigurationOptionsInput struct {
 	DiscoverTerraform *Boolean `json:"discoverTerraform,omitempty" tfgen:"required=0"`
 	// (Optional.)
 	DiscoverK8sManifests *Boolean `json:"discoverK8sManifests,omitempty" tfgen:"required=0"`
-	// The self-managed GitLab instance to scan, e.g. https://gitlab.acme.com. Optional; empty means gitlab.com. Supplied inline only when supplying a token inline. Omit it when supplying credentialMrn instead: a token issued by one installation is only valid against that installation, so on that path the credential owns the URL. On a credential-backed integration this is a mirror of the credential's base URL, kept in step by the server. Supplying it on update moves the integration — and the credential it references — to a different installation; omitting it leaves both alone. Moving one back to gitlab.com is a relink rather than an empty string, since that is a different installation and so a different credential. (Optional.)
+	// The self-managed GitLab instance to scan, e.g. https://gitlab.acme.com. Optional; empty means gitlab.com. Supplied inline only when supplying a token inline. Omit it when supplying credentialMrn instead: a token issued by one installation is only valid against that installation, so on that path the credential owns the URL. On a credential-backed integration this is a mirror of the credential's base URL, kept in step by the server. Supplying it on update moves the integration — and the credential it references — to a different installation; omitting it leaves both alone. Supplying an empty string together with a token moves both back to gitlab.com. (Optional.)
 	BaseUrl *String `json:"baseUrl,omitempty" tfgen:"required=0"`
 	// MRN of an existing typed credential to authenticate with, instead of supplying a token inline. Mutually exclusive with token. The credential must be a GitLab token credential owned by the integration's own scope — the same space, or the same organization for an org-level integration. Ownership is matched exactly: a space-level integration cannot use a credential owned by its organization, or the reverse. Supplying this on create makes the integration reference the credential rather than hold a secret of its own; on update it re-points the integration at a different credential, and omitting it keeps the current one. An integration cannot be moved between the two models after it is created. (Optional.)
 	CredentialMrn *String `json:"credentialMrn,omitempty" tfgen:"required=0"`
@@ -3947,7 +3947,7 @@ type GitlabTicketingConfigurationOptionsInput struct {
 	// Whether to auto-create tickets. (Required.)
 	AutoCreateTickets Boolean `json:"autoCreateTickets" tfgen:"required=1"`
 
-	// The GitLab base URL, e.g. https://gitlab.acme.com. Optional; empty means gitlab.com. Supplied inline only when supplying a token inline. Omit it when supplying credentialMrn instead: a token issued by one installation is only valid against that installation, so on that path the credential owns the URL. On a credential-backed integration this is a mirror of the credential's base URL, kept in step by the server. Supplying it on update together with a token moves the integration — and the credential it references — to a different installation; without a token it is ignored. Moving one to a different installation without a token is a relink. (Optional.)
+	// The GitLab base URL, e.g. https://gitlab.acme.com. Optional; empty means gitlab.com. Supplied inline only when supplying a token inline. Omit it when supplying credentialMrn instead: a token issued by one installation is only valid against that installation, so on that path the credential owns the URL. On a credential-backed integration this is a mirror of the credential's base URL, kept in step by the server. Supplying it on update together with a token moves the integration — and the credential it references — to a different installation; without a token it is ignored. Supplying an empty string together with a token moves both to gitlab.com, while omitting the field leaves the installation unchanged. Moving one to a different installation without a token is a relink. (Optional.)
 	BaseUrl *String `json:"baseUrl,omitempty" tfgen:"required=0"`
 	// The GitLab API token. Optional: supply either this or credentialMrn. Required on create unless credentialMrn is supplied. On update, omitting it keeps the current token. (Optional.)
 	Token *String `json:"token,omitempty" tfgen:"required=0"`
