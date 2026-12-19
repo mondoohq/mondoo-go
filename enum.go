@@ -11383,9 +11383,11 @@ type PlanFixOptionKind string
 
 // How a fix option reaches its target (ADR-302; the ADR-216 candidate kinds).
 const (
-	PlanFixOptionKindInSeries     PlanFixOptionKind = "IN_SERIES"     // An update inside the installed series.
-	PlanFixOptionKindVendorSwitch PlanFixOptionKind = "VENDOR_SWITCH" // The same line from another vendor (Oracle JDK 17 to Eclipse Temurin 17).
-	PlanFixOptionKindNextLine     PlanFixOptionKind = "NEXT_LINE"     // The next supported release line of the same product (Python 3.13 to 3.14).
+	PlanFixOptionKindInSeries       PlanFixOptionKind = "IN_SERIES"       // An update inside the installed series.
+	PlanFixOptionKindVendorSwitch   PlanFixOptionKind = "VENDOR_SWITCH"   // The same line from another vendor (Oracle JDK 17 to Eclipse Temurin 17).
+	PlanFixOptionKindNextLine       PlanFixOptionKind = "NEXT_LINE"       // The next supported release line of the same product (Python 3.13 to 3.14).
+	PlanFixOptionKindMaintainedFork PlanFixOptionKind = "MAINTAINED_FORK" // A maintained fork of a repository dependency with no fixed release of its own (log4j:log4j to ch.qos.reload4j:reload4j).
+	PlanFixOptionKindHardenedImage  PlanFixOptionKind = "HARDENED_IMAGE"  // A hardened base image of another repository the product catalog lists, for a Dockerfile FROM line (python to cgr.dev/chainguard/python). Never the default.
 )
 
 // PlanFixStrategy represents how a remediation fixes what it is planned for (ADR-299 Decision 1).
@@ -12705,6 +12707,8 @@ const (
 	UIPageAttackSurface                 UIPage = "ATTACK_SURFACE"                  // External attack surface dashboard (organization- or space-scoped).
 	UIPageAttackSurfaceAsset            UIPage = "ATTACK_SURFACE_ASSET"            // Attack surface discovered-asset (domain) detail page.
 	UIPageAttackSurfaceAssetCategory    UIPage = "ATTACK_SURFACE_ASSET_CATEGORY"   // Attack surface asset category detail page (exposed hosts + checks).
+	UIPageSupplyChain                   UIPage = "SUPPLY_CHAIN"                    // Supply Chain view (organization- or space-scoped). One value for the whole view: the specific sub-route travels in the action's details.
+	UIPageCrypto                        UIPage = "CRYPTO"                          // Cryptography view (organization- or space-scoped). One value for the whole view: the specific sub-route travels in the action's details.
 )
 
 // UnavailableFixReason represents why a fixed version the advisory names cannot be reached by an installed package.
