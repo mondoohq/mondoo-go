@@ -125,7 +125,7 @@ type ActuatorDurability string
 
 // Whether a change delivered this way stays.
 const (
-	ActuatorDurabilityDurabilityUnspecified ActuatorDurability = "DURABILITY_UNSPECIFIED" // Not established. For a declared actuator this means the operator did not state it; treat it as unknown, never as ONE_SHOT.
+	ActuatorDurabilityDurabilityUnspecified ActuatorDurability = "DURABILITY_UNSPECIFIED" // Not established. Treat it as unknown, never as ONE_SHOT.
 	ActuatorDurabilityOneShot               ActuatorDurability = "ONE_SHOT"               // Applied once. Nothing re-asserts it, and whatever converges the asset may undo it.
 	ActuatorDurabilityContinuous            ActuatorDurability = "CONTINUOUS"             // The system converges the asset on an ongoing basis, so the change persists — and changes made around it are at risk of being reverted.
 )
@@ -135,7 +135,7 @@ type ActuatorGranularity string
 
 // One level an actuator can be asked to change — the blast radius of a change. **This is a property of the ACTUATOR, not of a capability.** A capability is what an actuator *delivers* (a shell script, its own package vocabulary), and what it delivers says nothing about what it can be pointed at: the same PowerShell script is the same capability whether it lands on one device or forty. The levels a system supports are therefore a set on `Actuator.supportedGranularities`. **An actuator can support more than one, and Intune does:** it can target a device directly (`initiateOnDemandProactiveRemediation`, no group assignment, lands in ~10s) *or* assign to a group (lands at the device's next check-in, on every member). Which one a change uses is chosen **per apply, by what is addressed** — a machine, or a group asset — see ADR-099. The two trade against each other and a caller should present both: one execution plus collateral, or one execution per asset with none.
 const (
-	ActuatorGranularityGranularityUnspecified ActuatorGranularity = "GRANULARITY_UNSPECIFIED" // Not established. For a declared actuator this means the operator did not state it; treat it as unknown, never as ASSET.
+	ActuatorGranularityGranularityUnspecified ActuatorGranularity = "GRANULARITY_UNSPECIFIED" // Not established. Treat it as unknown, never as ASSET.
 	ActuatorGranularityAsset                  ActuatorGranularity = "ASSET"                   // The change lands on exactly the asset asked for.
 	ActuatorGranularityGroup                  ActuatorGranularity = "GROUP"                   // The change lands on a group the actuating system owns — an Intune device group, an SCCM collection, a Jamf policy scope. Selecting one asset does not select what changes: every other member of its group changes too.
 )
@@ -145,24 +145,18 @@ type ActuatorHealth string
 
 // Whether an actuator can be expected to work right now.
 const (
-	ActuatorHealthHealthUnspecified ActuatorHealth = "HEALTH_UNSPECIFIED" // Not established. Always the value for a declared actuator: Mondoo does not connect to it and cannot know. Absence of knowledge, not bad news.
+	ActuatorHealthHealthUnspecified ActuatorHealth = "HEALTH_UNSPECIFIED" // Not established. Absence of knowledge, not bad news.
 	ActuatorHealthHealthy           ActuatorHealth = "HEALTHY"            // The integration is active and running.
 	ActuatorHealthDegraded          ActuatorHealth = "DEGRADED"           // The integration works, but something about it needs attention.
 	ActuatorHealthUnavailable       ActuatorHealth = "UNAVAILABLE"        // The integration cannot currently be used — error, missing, paused, deleted, or setup never finished. The reasons differ; the consequence for a caller is the same.
 )
 
-// ActuatorKind represents the kind of system behind an actuator. INTEGRATION means the actuator is backed by a Mondoo integration; every other value is a declared actuator, which Mondoo does not connect to and holds no credentials for.
+// ActuatorKind represents the kind of system behind an actuator. Every actuator is a Mondoo integration, which holds its credentials (RFC-234).
 type ActuatorKind string
 
-// The kind of system behind an actuator. INTEGRATION means the actuator is backed by a Mondoo integration; every other value is a declared actuator, which Mondoo does not connect to and holds no credentials for.
+// The kind of system behind an actuator. Every actuator is a Mondoo integration, which holds its credentials (RFC-234).
 const (
-	ActuatorKindIntegration ActuatorKind = "INTEGRATION"
-	ActuatorKindAnsible     ActuatorKind = "ANSIBLE"
-	ActuatorKindTerraform   ActuatorKind = "TERRAFORM"
-	ActuatorKindPuppet      ActuatorKind = "PUPPET"
-	ActuatorKindChef        ActuatorKind = "CHEF"
-	ActuatorKindSalt        ActuatorKind = "SALT"
-	ActuatorKindOther       ActuatorKind = "OTHER"
+	ActuatorKindIntegration ActuatorKind = "INTEGRATION" // Backed by a Mondoo integration.
 )
 
 // ActuatorSource represents how an asset's association with an actuator came to exist.
@@ -441,8 +435,7 @@ type ApplyRemediationStatus string
 const (
 	ApplyRemediationStatusStarted                        ApplyRemediationStatus = "STARTED"                           // A delivery run was started. `workflowMrn` and `executionMrn` track it.
 	ApplyRemediationStatusUnresolved                     ApplyRemediationStatus = "UNRESOLVED"                        // Nothing associated with the asset can deliver this fix. `reason` says which of the several very different situations this is.
-	ApplyRemediationStatusActuatorNotExecutable          ApplyRemediationStatus = "ACTUATOR_NOT_EXECUTABLE"           // An actuator was selected, and Mondoo cannot run it. This is the normal, expected answer for a DECLARED actuator — Ansible, Terraform, Puppet — which Mondoo holds no credentials for and never connects to. It is not a failure: the answer to "who should apply this" is the actuator named here, and a human or a pipeline carries it.
-	ApplyRemediationStatusActuatorDeliveryNotImplemented ApplyRemediationStatus = "ACTUATOR_DELIVERY_NOT_IMPLEMENTED" // An integration-backed actuator was selected and Mondoo has no delivery path wired for its type yet. Distinct from ACTUATOR_NOT_EXECUTABLE: this one is a gap on our side and will close, rather than a property of the system.
+	ApplyRemediationStatusActuatorDeliveryNotImplemented ApplyRemediationStatus = "ACTUATOR_DELIVERY_NOT_IMPLEMENTED" // An integration-backed actuator was selected and Mondoo has no delivery path wired for its type yet. A gap on our side that will close, rather than a property of the system.
 	ApplyRemediationStatusActuatorUnavailable            ApplyRemediationStatus = "ACTUATOR_UNAVAILABLE"              // An integration-backed actuator was selected and the integration cannot currently be used — expired credentials, paused, deleted, or setup never finished. Nothing ran, and that is the point. Resolution is unchanged: the actuator IS the right one for this fix, and it is still named in the payload, because "Intune owns this host and Intune is broken" is the answer an operator needs. Triggering anyway would fail deep inside an async run, minutes later, in a place that does not mention the integration. Health is deliberately NOT used to skip the actuator or reorder the asset's list. `ActuatorHealth` is derived from a snapshot of integration status, so skipping on a stale UNAVAILABLE would report "nothing can fix this" when something can, and reordering would silently override the operator's own ranking. Only DEGRADED still proceeds — it means the system works and something needs attention. Read `actuator.health` to know this is coming before you call, and use the `actuatorMrn` override to route elsewhere.
 	ApplyRemediationStatusActuatorTargetGroupRequired    ApplyRemediationStatus = "ACTUATOR_TARGET_GROUP_REQUIRED"    // The selected actuator cannot be pointed at an asset — `ASSET` is not in its `supportedGranularities` — and no `targetGroupId` was given. Nothing ran, and that is deliberate. The change would land on a group the actuating system owns, and Mondoo cannot yet enumerate what such a group contains — so choosing one for you would apply the fix to an unknown number of machines without ever saying so. Until delivery targets can be listed and expanded, naming the target is the caller's job, exactly as today's Intune dialog requires. Read `actuator.actuator.supportedGranularities` to know this is coming before you call: an actuator without `ASSET` in that set cannot be aimed at one machine. **Naming the target is the deliberate act, and it is the only gate.** The server does not require that a preview was fetched and does not remember that it was — this mutation is stateless by design (ADR-099 §4). Showing the operator what a group contains is therefore the caller's obligation, not something the server will enforce on its behalf. When `expandActuatorTargets` lands, that disclosure is **three buckets, never one number** (ADR-099 §3): 1. **selected** — members that are assets the caller chose. 2. **known, not selected** — members that are assets Mondoo has and the caller did not choose. Nameable, with their hostname, OS and last check-in. 3. **unidentified** — members we could not map to an asset at all. Bucket 3 is its own bucket and is never folded into bucket 2's "not yours". The two ask an operator for completely different things — grant a permission so we can identify them, versus accept a blast radius — and merging them turns a missing Entra `Device.Read.All` grant into what looks like collateral. The split is computed by INTERSECTING a group's membership with our assets, never by subtracting an asset count from a group size: an association says an asset is managed by an *integration*, and an integration owns many groups. Where membership cannot be read at all, `FleetHostGroup.deviceCount` supports only "total minus selected" — and that is all a caller should claim.
 	ApplyRemediationStatusActuatorAssetIdMissing         ApplyRemediationStatus = "ACTUATOR_ASSET_ID_MISSING"         // The selected actuator delivers to an asset by naming it, and its association with THIS asset carries no such name. There is nothing to address, so nothing ran. Refused here rather than dispatched, because dispatching is what used to happen and it fails in the worst available place: the trigger carries an empty handle, the workflow starts, this mutation answers STARTED, and the delivery dies inside a plugin activity minutes later with an error nobody is watching. "Started" then means "started failing". Read off the ROUTE, not off the asset: only a delivery path that addresses assets by the system's own id needs one — Intune device-direct does not, and a group-addressed apply does not either, because the group's own association carries the id in that case. The usual cause is an association made by hand, which records the actuator but not the system's name for the asset. Actuator discovery derives that name and re-running it restores the association with one.
@@ -11073,9 +11066,9 @@ type PlanActionKind string
 
 // What a plan does to one target. RFC-233 lets a plan pick among remediating a finding, mitigating it, and accepting it with an exception. Remediation and exception are built; mitigation is additive, and naming the axis now is what keeps it additive.
 const (
-	PlanActionKindRemediation PlanActionKind = "REMEDIATION" // Apply the change and the finding goes away — an RFC-232 ChangeSet of type `remediation`, which a governed component's removal also is.
-	PlanActionKindException   PlanActionKind = "EXCEPTION"   // Accept the finding instead of changing anything: running the step's phase applies an exception through the Exceptions system, and the Exceptions review decides whether it stands. Only findings can be excepted. The step's `exception` carries the decision.
-	PlanActionKindManual      PlanActionKind = "MANUAL"      // A fix no actuator can apply, which a person applies (ADR-226). Running the step's phase activates it and hands nothing to a delivery; a later scan that shows the finding closed completes it. Created when the caller asks with `includeManualSteps`, and beside a step when a person picks its fix option whose delivery is MANUAL (source UPGRADE). The step's `manual` carries the instructions.
+	PlanActionKindRemediation  PlanActionKind = "REMEDIATION"   // Apply the change and the finding goes away — an RFC-232 ChangeSet of type `remediation`, which a governed component's removal also is.
+	PlanActionKindException    PlanActionKind = "EXCEPTION"     // Accept the finding instead of changing anything: running the step's phase applies an exception through the Exceptions system, and the Exceptions review decides whether it stands. Only findings can be excepted. The step's `exception` carries the decision.
+	PlanActionKindNonAutomated PlanActionKind = "NON_AUTOMATED" // An item of the plan's non-automated content (RFC-233 § Non-automated content): a finding the plan covers and cannot deliver a fix for. It is never dispatched and holds no phase. The step's `nonAutomated` carries its group, its raw content and whether it was flagged and verified resolved.
 )
 
 // PlanAssessmentMode represents whether createPlanV2 waits for the assessments of the plan's steps (ADR-408).
@@ -11163,7 +11156,7 @@ const (
 	PlanCreationStageKindSelect          PlanCreationStageKind = "SELECT"            // Choosing the (asset, subject) pairs. Counts: `matched`, `planned`, `assets`, `subjects`.
 	PlanCreationStageKindResolveFixes    PlanCreationStageKind = "RESOLVE_FIXES"     // Resolving the change each pair needs, stored as an ActionSet. Counts over pairs; counts: `changes`, `noFix`, `assessing`.
 	PlanCreationStageKindActuators       PlanCreationStageKind = "ACTUATORS"         // Finding the actuator that delivers each change. Counts: `deliverable`, `undeliverable`.
-	PlanCreationStageKindSteps           PlanCreationStageKind = "STEPS"             // Turning the pairs into steps. Counts: `steps`, `groupSteps`, `manualSteps`, `assessingSteps`, `outOfScope`, and `offeredManualSteps`, the manual fixes offered and not put into the plan.
+	PlanCreationStageKindSteps           PlanCreationStageKind = "STEPS"             // Turning the pairs into steps. Counts: `steps`, `groupSteps`, `nonAutomated` and its groups `manual`, `lacksAutomation`, `lacksActuation` and `noFix`, `assessingSteps` and `outOfScope`.
 	PlanCreationStageKindConsiderations  PlanCreationStageKind = "CONSIDERATIONS"    // What the changes ask operationally: reboots, restarts, what a removal leaves. Counts: `considerations`, and `assets`, the assets with at least one.
 	PlanCreationStageKindPhases          PlanCreationStageKind = "PHASES"            // Dividing the steps into phases. Counts: `phases`, `steps`.
 	PlanCreationStageKindExceptions      PlanCreationStageKind = "EXCEPTIONS"        // Proposing exceptions for what has no fix, over the phases. Counts: `proposed`.
@@ -11204,7 +11197,7 @@ type PlanDecisionOutcome string
 // What answering a decision with an option puts into the plan.
 const (
 	PlanDecisionOutcomeAutomated PlanDecisionOutcome = "AUTOMATED" // The check's verified fix is delivered with the values the person gives for the decision's `inputs` (the `set-values` option): a step in the plan's phase of automated steps.
-	PlanDecisionOutcomeManual    PlanDecisionOutcome = "MANUAL"    // A MANUAL step: a person applies the remediation, and the next scan completes it (ADR-226).
+	PlanDecisionOutcomeManual    PlanDecisionOutcome = "MANUAL"    // A NON_AUTOMATED item of group MANUAL: a person applies the remediation, and a rescan verifies it.
 	PlanDecisionOutcomeException PlanDecisionOutcome = "EXCEPTION" // An exception step of the option's `exceptionKind`, with the answer's justification.
 	PlanDecisionOutcomeSkip      PlanDecisionOutcome = "SKIP"      // Nothing: the check is left out of this plan (the `leave-out` option). It holds no step, does not block `finalizePlan`, and a later plan asks again.
 )
@@ -11246,11 +11239,12 @@ const (
 	PlanEditKindAddSteps                  PlanEditKind = "ADD_STEPS"                   // Added findings, governed components or software.
 	PlanEditKindSetAction                 PlanEditKind = "SET_ACTION"                  // Changed what steps do: an exception, or a remediation again or to another target.
 	PlanEditKindAnswerDecision            PlanEditKind = "ANSWER_DECISION"             // Answered one of the plan's decisions (ADR-202611270853).
-	PlanEditKindAddManualSteps            PlanEditKind = "ADD_MANUAL_STEPS"            // Added manual fixes the plan offered to a phase.
-	PlanEditKindRemoveManualSteps         PlanEditKind = "REMOVE_MANUAL_STEPS"         // Took manual steps out of the plan and offered them again.
+	PlanEditKindAddManualSteps            PlanEditKind = "ADD_MANUAL_STEPS"            // Added manual fixes the plan offered to a phase. Only plans from before non-automated content have it.
+	PlanEditKindRemoveManualSteps         PlanEditKind = "REMOVE_MANUAL_STEPS"         // Took manual steps out of the plan and offered them again. Only plans from before non-automated content have it.
+	PlanEditKindSettleManualSteps         PlanEditKind = "SETTLE_MANUAL_STEPS"         // Settled manual steps. Only plans from before non-automated content have it.
 	PlanEditKindRevert                    PlanEditKind = "REVERT"                      // Restored the plan as it was after an earlier revision: a revert, an undo or a redo.
 	PlanEditKindExpire                    PlanEditKind = "EXPIRE"                      // The draft expired, and the re-opened plan went back to the state it was finalized in.
-	PlanEditKindSettleManualSteps         PlanEditKind = "SETTLE_MANUAL_STEPS"         // Settled manual steps: left them out of the plan or accepted their findings as exceptions.
+	PlanEditKindRefreshFixes              PlanEditKind = "REFRESH_FIXES"               // Resolved the steps' fixes again under current data, keeping each step's picked fix option (ADR-202612182232). Reads return SET_ACTION for it until the console knows this value.
 	PlanEditKindAnswerServiceInterruption PlanEditKind = "ANSWER_SERVICE_INTERRUPTION" // Answered whether a phase may stop the services its steps restart.
 )
 
@@ -11283,6 +11277,14 @@ const (
 	PlanExceptionTermSourceSla    PlanExceptionTermSource = "SLA"    // Plan mode, from the space's SLA for the findings' rating, counted from when the exception was proposed or made: the strictest among the findings it covers, or the shortest default SLA when none is known.
 	PlanExceptionTermSourcePerson PlanExceptionTermSource = "PERSON" // The person editing the plan.
 	PlanExceptionTermSourceAi     PlanExceptionTermSource = "AI"     // The model, editing the plan for the person.
+)
+
+// PlanExportFormat represents the formats a plan exports to.
+type PlanExportFormat string
+
+// The formats a plan exports to.
+const (
+	PlanExportFormatMarkdown PlanExportFormat = "MARKDOWN" // A written plan for a change advisory board, a ticket or a wiki: the plan's title, description and facts, its goals, what it is predicted to resolve and its operational considerations, then each phase with its reasoning and its steps by asset, what each changes and how it came out, then the plan's exceptions.
 )
 
 // PlanExternalRefHoldReason represents what keeps an open external reference from going on. More reasons may be added; a client shows `detail` for one it does not know.
@@ -11362,7 +11364,7 @@ type PlanFixDelivery string
 // How a fix option reaches the asset (ADR-202611261638 §1.1).
 const (
 	PlanFixDeliveryAutomated   PlanFixDelivery = "AUTOMATED"   // A route renders the option, and running the step's phase delivers it.
-	PlanFixDeliveryManual      PlanFixDelivery = "MANUAL"      // No route renders it, and a person applies it (ADR-226): picking it confirms the upgrade, keeps the step's change in force, and adds a MANUAL step with source UPGRADE for the findings only the upgrade closes, which a later scan that shows them closed completes.
+	PlanFixDeliveryManual      PlanFixDelivery = "MANUAL"      // No route renders it, and a person applies it (ADR-226): picking it confirms the upgrade, keeps the step's change in force, and adds a NON_AUTOMATED item (group LACKS_AUTOMATION) for the findings only the upgrade closes, which a later scan that shows them closed verifies.
 	PlanFixDeliveryUnavailable PlanFixDelivery = "UNAVAILABLE" // It cannot be applied at all; unavailableReason says why.
 	PlanFixDeliveryStaged      PlanFixDelivery = "STAGED"      // An upgrade to another release line that is delivered in stages: a read-only pre-flight, a configuration change a person confirms, the upgrade, and the removal of the old line after a soak, each a step in its own phase, with a person's confirmation between them. Picking it keeps the step's change in force, as a MANUAL pick does; it never replaces the change.
 )
@@ -11451,13 +11453,15 @@ const (
 	PlanManualExportFormatScript PlanManualExportFormat = "SCRIPT" // A script to run as-is on the asset (a self-applied fix, ADR-290 §8); the step's `mechanism` names its interpreter.
 )
 
-// PlanManualSettlement represents what a person decides for the manual steps a plan holds.
-type PlanManualSettlement string
+// PlanNonAutomatedGroup represents the first link missing between a finding and a change on its asset (RFC-233 § Non-automated content, "Four groups, by the first missing link").
+type PlanNonAutomatedGroup string
 
-// What a person decides for the manual steps a plan holds.
+// The first link missing between a finding and a change on its asset (RFC-233 § Non-automated content, "Four groups, by the first missing link").
 const (
-	PlanManualSettlementSkip      PlanManualSettlement = "SKIP"      // Leave them out of this plan. A manual fix the plan offered goes back to `availableManualSteps`; a decision answered "Apply it yourself" is answered `leave-out` instead; an upgrade picked to apply by hand is undone, as picking the option in force undoes it. The findings stay open.
-	PlanManualSettlementException PlanManualSettlement = "EXCEPTION" // Accept each step's findings as an exception (`exceptionKind`, RISK_ACCEPTED by default), with the justification and end date given. A decision is answered with its exception option. The exceptions are applied when the plan runs, so the findings are excepted and nothing waits for a person.
+	PlanNonAutomatedGroupManual          PlanNonAutomatedGroup = "MANUAL"           // The fix is instructions a person applies: every mechanism of its remediation is manual.
+	PlanNonAutomatedGroupLacksAutomation PlanNonAutomatedGroup = "LACKS_AUTOMATION" // A fix exists and no generator produces an artifact for it.
+	PlanNonAutomatedGroupLacksActuation  PlanNonAutomatedGroup = "LACKS_ACTUATION"  // The artifact exists and nothing gets it to the asset.
+	PlanNonAutomatedGroupNoFix           PlanNonAutomatedGroup = "NO_FIX"           // Nothing fixes the finding yet.
 )
 
 // PlanOutOfScopeReason represents why a candidate is not in the plan. "14 of 60 assets" collapses situations that ask an operator for completely different things: onboard an actuator, wait for a catalog entry, fix a paused integration, or nothing at all because the component is not even installed there. Each value below is a distinct next step, which is the whole reason this is an enum rather than a count. Every value is already a distinction the server draws internally. What is new is that a reader can see it: `resolveActionSet` collapses the first five into one status with the reason in prose, and the last four are only reachable today by calling `applyRemediation` and having it refuse.
@@ -11480,7 +11484,6 @@ const (
 	PlanOutOfScopeReasonNoMatchingCapability           PlanOutOfScopeReason = "NO_MATCHING_CAPABILITY"            // The asset has actuators, but none accepts this change's vocabulary. The gap is a delivery path, not an association.
 	PlanOutOfScopeReasonAllDisabled                    PlanOutOfScopeReason = "ALL_DISABLED"                      // An actuator could have delivered it, and every candidate is switched off. The gap is a toggle, and it is the case an operator is most likely to have caused themselves.
 	PlanOutOfScopeReasonMechanismNotActuatable         PlanOutOfScopeReason = "MECHANISM_NOT_ACTUATABLE"          // Every mechanism this change can be expressed in is manual — prose a human applies. No actuator will ever match, here or anywhere, so there is no gap to close.
-	PlanOutOfScopeReasonActuatorNotExecutable          PlanOutOfScopeReason = "ACTUATOR_NOT_EXECUTABLE"           // An actuator was selected and Mondoo cannot run it. The normal answer for a DECLARED actuator — Ansible, Terraform, Puppet — which Mondoo holds no credentials for. Not a failure: the answer to "who applies this" is that system, and a human or a pipeline carries it.
 	PlanOutOfScopeReasonActuatorDeliveryNotImplemented PlanOutOfScopeReason = "ACTUATOR_DELIVERY_NOT_IMPLEMENTED" // An integration-backed actuator was selected and Mondoo has no delivery path wired for its type, or none for this KIND of change — an integration can have a fix path and no removal path. A gap on our side that will close, rather than a property of the system.
 	PlanOutOfScopeReasonActuatorUnavailable            PlanOutOfScopeReason = "ACTUATOR_UNAVAILABLE"              // An integration-backed actuator was selected and the integration cannot currently be used — expired credentials, paused, deleted, or setup never finished. Resolution is unchanged and the actuator is still the right one; it is the integration that needs attention. Also the reason of a step held because remediation through the organization's integration is not enabled for the organization (the hold, not a refusal: the step is filed never dispatched and a later run picks it up once it is enabled).
 	PlanOutOfScopeReasonActuatorTargetGroupRequired    PlanOutOfScopeReason = "ACTUATOR_TARGET_GROUP_REQUIRED"    // The selected actuator cannot be pointed at an asset, and the plan addressed one. The change would land on a group the actuating system owns, and choosing that blast radius is not something a plan does on a caller's behalf.
@@ -11719,16 +11722,6 @@ const (
 	PlanSeriesRoleRevert    PlanSeriesRole = "REVERT"    // Switches back to the old release line during the soak.
 )
 
-// PlanSettleScope represents what a settle covers. SKIP settles only HELD_MANUAL: offered manual fixes and out-of-scope findings are not run anyway, and skipping changes nothing for them.
-type PlanSettleScope string
-
-// What a settle covers. SKIP settles only HELD_MANUAL: offered manual fixes and out-of-scope findings are not run anyway, and skipping changes nothing for them.
-const (
-	PlanSettleScopeHeldManual    PlanSettleScope = "HELD_MANUAL"    // The manual steps held in phases that have not been dispatched or closed (`unsettledManualStepCount`).
-	PlanSettleScopeOfferedManual PlanSettleScope = "OFFERED_MANUAL" // The manual fixes the plan offers (`availableManualSteps`). Each becomes an exception step for its findings; declining it offers the fix again.
-	PlanSettleScopeOutOfScope    PlanSettleScope = "OUT_OF_SCOPE"   // The out-of-scope findings of the plan and of its editable phases that an exception may accept: those whose reason says the plan cannot deliver a fix (such as FINDING_NOT_PACKAGE_EXPRESSIBLE, CENTRALLY_MANAGED or NO_ACTUATORS). Kept out of scope: an item a person declined an exception for, a reason where nothing is open (NOT_PRESENT_ON_ASSET, the gap NO_AFFECTED_PACKAGE), where widening the plan's scope fixes it (EXCLUDED_UP_TO_DATE, EXCLUDED_PATCH_STATE_UNKNOWN), where it is already excepted, and every reason a run records. Findings on one asset that share a reason and software become one exception step.
-)
-
 // PlanState represents a plan's authoring state (RFC-233 § Plan lifecycle). Runtime is in progress and outcomes, never here.
 type PlanState string
 
@@ -11750,17 +11743,6 @@ const (
 	PlanStepExecutionNotDelivered  PlanStepExecution = "NOT_DELIVERED"  // It never ran: a channel or dispatch failure, a missing script or group, an unreachable device, or no evidence of a run.
 	PlanStepExecutionDeferred      PlanStepExecution = "DEFERRED"       // It ran and changed nothing because the software was in use (ADR-171).
 	PlanStepExecutionDeclined      PlanStepExecution = "DECLINED"       // The change was proposed and a person declined it: a pull request closed without merging (ADR-333). Its outcome detail says who declined it.
-)
-
-// PlanStepManualSource represents where a manual step's instructions come from.
-type PlanStepManualSource string
-
-// Where a manual step's instructions come from.
-const (
-	PlanStepManualSourceAdvisory    PlanStepManualSource = "ADVISORY"     // The advisory's own guidance: no stored change exists for the fix.
-	PlanStepManualSourceAuthored    PlanStepManualSource = "AUTHORED"     // An authored remediation: a stored change whose mechanisms are all manual.
-	PlanStepManualSourceSelfApplied PlanStepManualSource = "SELF_APPLIED" // A self-applied fix (ADR-290 §8): a stored change an actuator could carry, but no actuator covers this asset. `export` is the script to run; a scan completes the step. Only created when the caller asks with `includeSelfApplied`.
-	PlanStepManualSourceUpgrade     PlanStepManualSource = "UPGRADE"      // An upgrade to another release line that no route delivers (ADR-202611261638 §4.2): a person picked the fix option whose delivery is MANUAL, which confirms it. The step sits beside the step it was picked on, whose change (the update) stays in force; its findingMrns are the findings only the upgrade closes. The instructions are rendered from that option and the catalog: the target line and version, where the vendor publishes it, what to back up first and how to verify. The step's fixOptions list the change's options with the picked one selected: picking another MANUAL line replaces this step, and picking the option in force removes it.
 )
 
 // PlanStepRestart represents whether an ActionStep's fix still waits for a restart before it takes effect (ADR-223).
@@ -11857,7 +11839,7 @@ const (
 	PlanWaitKindDeliveryInFlight    PlanWaitKind = "DELIVERY_IN_FLIGHT"   // Another delivery that changes the same device has not ended. A pull request to a repository never waits so.
 	PlanWaitKindDelivery            PlanWaitKind = "DELIVERY"             // Queued for its delivery, or handed to it, and the delivery has not ended.
 	PlanWaitKindReview              PlanWaitKind = "REVIEW"               // An open pull request waits for its review. Bound: the route's own review wait, 720 hours on GitHub and 72 on a simulated repository.
-	PlanWaitKindPerson              PlanWaitKind = "PERSON"               // A person's work: an active manual step, or a pull request that conflicts with its base and must be fixed before it can be merged. No bound.
+	PlanWaitKindPerson              PlanWaitKind = "PERSON"               // A person's work: a pull request that conflicts with its base and must be fixed before it can be merged. No bound.
 	PlanWaitKindReboot              PlanWaitKind = "REBOOT"               // A reboot the change needs. Bound: 7 days under the reboot policy `NONE`, the grace period and 24 hours under `GRACE`.
 	PlanWaitKindServiceRestart      PlanWaitKind = "SERVICE_RESTART"      // A service restart the change needs; never shown as a reboot. Bound as `REBOOT`.
 	PlanWaitKindScan                PlanWaitKind = "SCAN"                 // The confirmation scan that decides the step's validation; after a restart, the scan after the restart. Bound: 24 hours.
