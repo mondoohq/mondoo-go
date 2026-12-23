@@ -1192,6 +1192,20 @@ const (
 	ClientIntegrationTypeOpenai                    ClientIntegrationType = "OPENAI"
 	ClientIntegrationTypeAnthropic                 ClientIntegrationType = "ANTHROPIC"
 	ClientIntegrationTypeNeon                      ClientIntegrationType = "NEON"
+	ClientIntegrationTypeTfe                       ClientIntegrationType = "TFE"
+	ClientIntegrationTypeGodaddy                   ClientIntegrationType = "GODADDY"
+	ClientIntegrationTypeBuildkite                 ClientIntegrationType = "BUILDKITE"
+	ClientIntegrationTypeWorkos                    ClientIntegrationType = "WORKOS"
+	ClientIntegrationTypeSentry                    ClientIntegrationType = "SENTRY"
+	ClientIntegrationTypePagerduty                 ClientIntegrationType = "PAGERDUTY"
+	ClientIntegrationTypeLaunchdarkly              ClientIntegrationType = "LAUNCHDARKLY"
+	ClientIntegrationTypeEnv0                      ClientIntegrationType = "ENV0"
+	ClientIntegrationTypeHeroku                    ClientIntegrationType = "HEROKU"
+	ClientIntegrationTypeFlyio                     ClientIntegrationType = "FLYIO"
+	ClientIntegrationTypePlanetscale               ClientIntegrationType = "PLANETSCALE"
+	ClientIntegrationTypeTwilio                    ClientIntegrationType = "TWILIO"
+	ClientIntegrationTypeZendesk                   ClientIntegrationType = "ZENDESK"
+	ClientIntegrationTypeDuo                       ClientIntegrationType = "DUO"
 )
 
 // ComparisonOperator represents comparison operators for filtering.
@@ -1406,6 +1420,19 @@ const (
 	CredentialV2KindOpenaiAdminApiKey        CredentialV2Kind = "OPENAI_ADMIN_API_KEY"        // OpenAI admin API key (sk-admin-...). Reads the organization's users, projects, keys and limits, for the OpenAI scan integration. Not a project key.
 	CredentialV2KindAnthropicAdminApiKey     CredentialV2Kind = "ANTHROPIC_ADMIN_API_KEY"     // Anthropic admin API key (sk-ant-admin...). Reads the organization's users, workspaces, keys and limits, for the Anthropic scan integration. Not the Claude API key that ANTHROPIC holds.
 	CredentialV2KindNeonApiKey               CredentialV2Kind = "NEON_API_KEY"                // Neon API key: a personal, organization or project-scoped key. For the Neon scan integration.
+	CredentialV2KindTfeApiToken              CredentialV2Kind = "TFE_API_TOKEN"               // HCP Terraform or Terraform Enterprise API token: a user, team or organization token, with the host it was issued on. For the HCP Terraform scan integration.
+	CredentialV2KindGodaddyApiKey            CredentialV2Kind = "GODADDY_API_KEY"             // GoDaddy API key and secret, for production or the OTE test environment. For the GoDaddy scan integration.
+	CredentialV2KindBuildkiteApiToken        CredentialV2Kind = "BUILDKITE_API_TOKEN"         // Buildkite API access token. For the Buildkite scan integration.
+	CredentialV2KindWorkosApiKey             CredentialV2Kind = "WORKOS_API_KEY"              // WorkOS secret API key (sk_...) of one environment. For the WorkOS scan integration.
+	CredentialV2KindSentryAuthToken          CredentialV2Kind = "SENTRY_AUTH_TOKEN"           // Sentry auth token, with the server it was issued on. For the Sentry scan integration.
+	CredentialV2KindPagerdutyApiKey          CredentialV2Kind = "PAGERDUTY_API_KEY"           // PagerDuty REST API key, with the service region of its account. For the PagerDuty scan integration.
+	CredentialV2KindLaunchdarklyAccessToken  CredentialV2Kind = "LAUNCHDARKLY_ACCESS_TOKEN"   // LaunchDarkly API access token, with the instance it was issued on. For the LaunchDarkly scan integration.
+	CredentialV2KindEnv0ApiKey               CredentialV2Kind = "ENV0_API_KEY"                // env0 organization API key: its id and secret. For the env0 scan integration.
+	CredentialV2KindHerokuApiKey             CredentialV2Kind = "HEROKU_API_KEY"              // Heroku API key. For the Heroku scan integration.
+	CredentialV2KindFlyioApiToken            CredentialV2Kind = "FLYIO_API_TOKEN"             // Fly.io access token. For the Fly.io scan integration.
+	CredentialV2KindPlanetscaleServiceToken  CredentialV2Kind = "PLANETSCALE_SERVICE_TOKEN"   // PlanetScale service token: its id and the token. For the PlanetScale scan integration.
+	CredentialV2KindTwilioApiKey             CredentialV2Kind = "TWILIO_API_KEY"              // Twilio API key: the account SID, the key SID and the secret. For the Twilio scan integration.
+	CredentialV2KindDuoAdminApiKey           CredentialV2Kind = "DUO_ADMIN_API_KEY"           // Duo Admin API keys: the API hostname, the integration key and the secret key. For the Cisco Duo scan integration.
 )
 
 // CredentialV2OrderField represents field to order typed credentials by.
@@ -1487,6 +1514,19 @@ const (
 	CredentialV2SecretFieldOpenaiAdminApiKey        CredentialV2SecretField = "OPENAI_ADMIN_API_KEY"
 	CredentialV2SecretFieldAnthropicAdminApiKey     CredentialV2SecretField = "ANTHROPIC_ADMIN_API_KEY"
 	CredentialV2SecretFieldNeonApiKey               CredentialV2SecretField = "NEON_API_KEY"
+	CredentialV2SecretFieldTfeApiToken              CredentialV2SecretField = "TFE_API_TOKEN"
+	CredentialV2SecretFieldGodaddyApiKey            CredentialV2SecretField = "GODADDY_API_KEY"
+	CredentialV2SecretFieldBuildkiteApiToken        CredentialV2SecretField = "BUILDKITE_API_TOKEN"
+	CredentialV2SecretFieldWorkosApiKey             CredentialV2SecretField = "WORKOS_API_KEY"
+	CredentialV2SecretFieldSentryAuthToken          CredentialV2SecretField = "SENTRY_AUTH_TOKEN"
+	CredentialV2SecretFieldPagerdutyApiKey          CredentialV2SecretField = "PAGERDUTY_API_KEY"
+	CredentialV2SecretFieldLaunchdarklyAccessToken  CredentialV2SecretField = "LAUNCHDARKLY_ACCESS_TOKEN"
+	CredentialV2SecretFieldEnv0ApiKey               CredentialV2SecretField = "ENV0_API_KEY"
+	CredentialV2SecretFieldHerokuApiKey             CredentialV2SecretField = "HEROKU_API_KEY"
+	CredentialV2SecretFieldFlyioApiToken            CredentialV2SecretField = "FLYIO_API_TOKEN"
+	CredentialV2SecretFieldPlanetscaleServiceToken  CredentialV2SecretField = "PLANETSCALE_SERVICE_TOKEN"
+	CredentialV2SecretFieldTwilioApiKey             CredentialV2SecretField = "TWILIO_API_KEY"
+	CredentialV2SecretFieldDuoAdminApiKey           CredentialV2SecretField = "DUO_ADMIN_API_KEY"
 )
 
 // CrowdstrikeFalconFindingType represents kinds of CrowdStrike Falcon findings an integration imports.
@@ -1674,6 +1714,16 @@ type EnforcementState string
 const (
 	EnforcementStateEnforcing EnforcementState = "ENFORCING" // Check is enforcing and affects the asset score.
 	EnforcementStatePreview   EnforcementState = "PREVIEW"   // Check is in preview mode and does not affect the asset score.
+)
+
+// EntitlementAction represents what a person who hits a limit is asked to do.
+type EntitlementAction string
+
+// What a person who hits a limit is asked to do.
+const (
+	EntitlementActionUpgrade      EntitlementAction = "UPGRADE"       // Buy more in the console.
+	EntitlementActionContactSales EntitlementAction = "CONTACT_SALES" // Contact Mondoo: the plan is managed by Mondoo.
+	EntitlementActionNone         EntitlementAction = "NONE"          // Nothing to buy: the limit was set for this organization.
 )
 
 // EolKind represents what an end-of-life finding is about (ADR-285).
@@ -2511,6 +2561,7 @@ const (
 	ICON_IDSAirIt                                   ICON_IDS = "AIR_IT"
 	ICON_IDSAirScreenMirroringReceiver              ICON_IDS = "AIR_SCREEN_MIRRORING_RECEIVER"
 	ICON_IDSAiseesoft                               ICON_IDS = "AISEESOFT"
+	ICON_IDSAiven                                   ICON_IDS = "AIVEN"
 	ICON_IDSAix                                     ICON_IDS = "AIX"
 	ICON_IDSAixapplabs                              ICON_IDS = "AIXAPPLABS"
 	ICON_IDSAiAppsNeurovista                        ICON_IDS = "AI_APPS_NEUROVISTA"
@@ -2527,6 +2578,7 @@ const (
 	ICON_IDSAkamai                                  ICON_IDS = "AKAMAI"
 	ICON_IDSAkelsoft                                ICON_IDS = "AKELSOFT"
 	ICON_IDSAkeoConsulting                          ICON_IDS = "AKEO_CONSULTING"
+	ICON_IDSAkeyless                                ICON_IDS = "AKEYLESS"
 	ICON_IDSAkiflow                                 ICON_IDS = "AKIFLOW"
 	ICON_IDSAkquinet                                ICON_IDS = "AKQUINET"
 	ICON_IDSAktivCo                                 ICON_IDS = "AKTIV_CO"
@@ -3221,6 +3273,7 @@ const (
 	ICON_IDSBugbyte                                 ICON_IDS = "BUGBYTE"
 	ICON_IDSBuhlDataService                         ICON_IDS = "BUHL_DATA_SERVICE"
 	ICON_IDSBuilderIo                               ICON_IDS = "BUILDER_IO"
+	ICON_IDSBuildkite                               ICON_IDS = "BUILDKITE"
 	ICON_IDSBuiltByBoard                            ICON_IDS = "BUILT_BY_BOARD"
 	ICON_IDSBulkCrapUninstaller                     ICON_IDS = "BULK_CRAP_UNINSTALLER"
 	ICON_IDSBullzip                                 ICON_IDS = "BULLZIP"
@@ -4393,6 +4446,7 @@ const (
 	ICON_IDSEntire                                  ICON_IDS = "ENTIRE"
 	ICON_IDSEntrust                                 ICON_IDS = "ENTRUST"
 	ICON_IDSEntteri                                 ICON_IDS = "ENTTERI"
+	ICON_IDSEnv0                                    ICON_IDS = "ENV0"
 	ICON_IDSEolsoft                                 ICON_IDS = "EOLSOFT"
 	ICON_IDSEoneSolutions                           ICON_IDS = "EONE_SOLUTIONS"
 	ICON_IDSEpadlink                                ICON_IDS = "EPADLINK"
@@ -5014,6 +5068,7 @@ const (
 	ICON_IDSGobao                                   ICON_IDS = "GOBAO"
 	ICON_IDSGobiernoDeEspana                        ICON_IDS = "GOBIERNO_DE_ESPANA"
 	ICON_IDSGobSoftwareSysteme                      ICON_IDS = "GOB_SOFTWARE_SYSTEME"
+	ICON_IDSGodaddy                                 ICON_IDS = "GODADDY"
 	ICON_IDSGodex                                   ICON_IDS = "GODEX"
 	ICON_IDSGodgun                                  ICON_IDS = "GODGUN"
 	ICON_IDSGodotFoundation                         ICON_IDS = "GODOT_FOUNDATION"
@@ -5572,6 +5627,7 @@ const (
 	ICON_IDSInvisibleIsland                         ICON_IDS = "INVISIBLE_ISLAND"
 	ICON_IDSInvokeAi                                ICON_IDS = "INVOKE_AI"
 	ICON_IDSInvotech                                ICON_IDS = "INVOTECH"
+	ICON_IDSInwx                                    ICON_IDS = "INWX"
 	ICON_IDSInxmail                                 ICON_IDS = "INXMAIL"
 	ICON_IDSIobit                                   ICON_IDS = "IOBIT"
 	ICON_IDSIofficeai                               ICON_IDS = "IOFFICEAI"
@@ -6027,6 +6083,7 @@ const (
 	ICON_IDSLato                                    ICON_IDS = "LATO"
 	ICON_IDSLatticeSemiconductor                    ICON_IDS = "LATTICE_SEMICONDUCTOR"
 	ICON_IDSLaunch4j                                ICON_IDS = "LAUNCH4J"
+	ICON_IDSLaunchdarkly                            ICON_IDS = "LAUNCHDARKLY"
 	ICON_IDSLaunchie                                ICON_IDS = "LAUNCHIE"
 	ICON_IDSLaunchnext                              ICON_IDS = "LAUNCHNEXT"
 	ICON_IDSLaunchos                                ICON_IDS = "LAUNCHOS"
@@ -6041,6 +6098,7 @@ const (
 	ICON_IDSLazygit                                 ICON_IDS = "LAZYGIT"
 	ICON_IDSLbbw                                    ICON_IDS = "LBBW"
 	ICON_IDSLbry                                    ICON_IDS = "LBRY"
+	ICON_IDSLdap                                    ICON_IDS = "LDAP"
 	ICON_IDSLdapsoft                                ICON_IDS = "LDAPSOFT"
 	ICON_IDSLdaptool                                ICON_IDS = "LDAPTOOL"
 	ICON_IDSLdns                                    ICON_IDS = "LDNS"
@@ -6195,6 +6253,7 @@ const (
 	ICON_IDSLinkShellExtension                      ICON_IDS = "LINK_SHELL_EXTENSION"
 	ICON_IDSLinkVideoDownloader                     ICON_IDS = "LINK_VIDEO_DOWNLOADER"
 	ICON_IDSLinmot                                  ICON_IDS = "LINMOT"
+	ICON_IDSLinode                                  ICON_IDS = "LINODE"
 	ICON_IDSLinqpad                                 ICON_IDS = "LINQPAD"
 	ICON_IDSLinux                                   ICON_IDS = "LINUX"
 	ICON_IDSLinuxliveUsbCreator                     ICON_IDS = "LINUXLIVE_USB_CREATOR"
@@ -6889,6 +6948,7 @@ const (
 	ICON_IDSNaglecode                               ICON_IDS = "NAGLECODE"
 	ICON_IDSNagstamonProject                        ICON_IDS = "NAGSTAMON_PROJECT"
 	ICON_IDSNakivo                                  ICON_IDS = "NAKIVO"
+	ICON_IDSNamecheap                               ICON_IDS = "NAMECHEAP"
 	ICON_IDSNamirial                                ICON_IDS = "NAMIRIAL"
 	ICON_IDSNanome                                  ICON_IDS = "NANOME"
 	ICON_IDSNanorc                                  ICON_IDS = "NANORC"
@@ -7442,6 +7502,7 @@ const (
 	ICON_IDSPaceAntiPiracy                          ICON_IDS = "PACE_ANTI_PIRACY"
 	ICON_IDSPackTools20                             ICON_IDS = "PACK_TOOLS_2_0"
 	ICON_IDSPaessler                                ICON_IDS = "PAESSLER"
+	ICON_IDSPagerduty                               ICON_IDS = "PAGERDUTY"
 	ICON_IDSPages                                   ICON_IDS = "PAGES"
 	ICON_IDSOther                                   ICON_IDS = "OTHER"
 	ICON_IDSOtterdock                               ICON_IDS = "OTTERDOCK"
@@ -7680,6 +7741,7 @@ const (
 	ICON_IDSPlakar                                  ICON_IDS = "PLAKAR"
 	ICON_IDSPlanarMotor                             ICON_IDS = "PLANAR_MOTOR"
 	ICON_IDSPlandent                                ICON_IDS = "PLANDENT"
+	ICON_IDSPlanetscale                             ICON_IDS = "PLANETSCALE"
 	ICON_IDSPlaneSoftware                           ICON_IDS = "PLANE_SOFTWARE"
 	ICON_IDSPlanmeca                                ICON_IDS = "PLANMECA"
 	ICON_IDSPlanner5d                               ICON_IDS = "PLANNER_5D"
@@ -8373,6 +8435,7 @@ const (
 	ICON_IDSSbom                                    ICON_IDS = "SBOM"
 	ICON_IDSSbt                                     ICON_IDS = "SBT"
 	ICON_IDSScalaLang                               ICON_IDS = "SCALA_LANG"
+	ICON_IDSScaleway                                ICON_IDS = "SCALEWAY"
 	ICON_IDSScc                                     ICON_IDS = "SCC"
 	ICON_IDSSchematicLab                            ICON_IDS = "SCHEMATIC_LAB"
 	ICON_IDSSchindlerSolutions                      ICON_IDS = "SCHINDLER_SOLUTIONS"
@@ -9188,6 +9251,7 @@ const (
 	ICON_IDSTenable                                 ICON_IDS = "TENABLE"
 	ICON_IDSTenacity                                ICON_IDS = "TENACITY"
 	ICON_IDSTencent                                 ICON_IDS = "TENCENT"
+	ICON_IDSTencentCloud                            ICON_IDS = "TENCENT_CLOUD"
 	ICON_IDSTenda                                   ICON_IDS = "TENDA"
 	ICON_IDSTendedero                               ICON_IDS = "TENDEDERO"
 	ICON_IDSTenfold                                 ICON_IDS = "TENFOLD"
@@ -10027,6 +10091,7 @@ const (
 	ICON_IDSWorkbuddy                               ICON_IDS = "WORKBUDDY"
 	ICON_IDSWorkingHours                            ICON_IDS = "WORKING_HOURS"
 	ICON_IDSWorkleap                                ICON_IDS = "WORKLEAP"
+	ICON_IDSWorkos                                  ICON_IDS = "WORKOS"
 	ICON_IDSWorkrave                                ICON_IDS = "WORKRAVE"
 	ICON_IDSWorkspace365                            ICON_IDS = "WORKSPACE_365"
 	ICON_IDSWorktrunk                               ICON_IDS = "WORKTRUNK"
@@ -10215,6 +10280,7 @@ const (
 	ICON_IDSZellijOrg                               ICON_IDS = "ZELLIJ_ORG"
 	ICON_IDSZello                                   ICON_IDS = "ZELLO"
 	ICON_IDSZenbyteApps                             ICON_IDS = "ZENBYTE_APPS"
+	ICON_IDSZendesk                                 ICON_IDS = "ZENDESK"
 	ICON_IDSZenkit                                  ICON_IDS = "ZENKIT"
 	ICON_IDSZennotes                                ICON_IDS = "ZENNOTES"
 	ICON_IDSZenBrowser                              ICON_IDS = "ZEN_BROWSER"
@@ -10463,6 +10529,20 @@ const (
 	IntegrationTypeOpenai                    IntegrationType = "OPENAI"
 	IntegrationTypeAnthropic                 IntegrationType = "ANTHROPIC"
 	IntegrationTypeNeon                      IntegrationType = "NEON"
+	IntegrationTypeTfe                       IntegrationType = "TFE"
+	IntegrationTypeGodaddy                   IntegrationType = "GODADDY"
+	IntegrationTypeBuildkite                 IntegrationType = "BUILDKITE"
+	IntegrationTypeWorkos                    IntegrationType = "WORKOS"
+	IntegrationTypeSentry                    IntegrationType = "SENTRY"
+	IntegrationTypePagerduty                 IntegrationType = "PAGERDUTY"
+	IntegrationTypeLaunchdarkly              IntegrationType = "LAUNCHDARKLY"
+	IntegrationTypeEnv0                      IntegrationType = "ENV0"
+	IntegrationTypeHeroku                    IntegrationType = "HEROKU"
+	IntegrationTypeFlyio                     IntegrationType = "FLYIO"
+	IntegrationTypePlanetscale               IntegrationType = "PLANETSCALE"
+	IntegrationTypeTwilio                    IntegrationType = "TWILIO"
+	IntegrationTypeZendesk                   IntegrationType = "ZENDESK"
+	IntegrationTypeDuo                       IntegrationType = "DUO"
 )
 
 // InterconnectionEdgeType represents edge type in the asset interconnection graph.
@@ -13042,6 +13122,19 @@ type XgrepRuleSource string
 const (
 	XgrepRuleSourceCustom XgrepRuleSource = "CUSTOM" // A rule the organization authored and owns.
 	XgrepRuleSourceCorpus XgrepRuleSource = "CORPUS" // A rule from the global built-in corpus.
+)
+
+// YaraRuleSeverity represents the severity of a YARA rule.
+type YaraRuleSeverity string
+
+// The severity of a YARA rule.
+const (
+	YaraRuleSeverityUnspecified YaraRuleSeverity = "UNSPECIFIED" // The rule states neither a severity nor a score.
+	YaraRuleSeverityInfo        YaraRuleSeverity = "INFO"        // Informational.
+	YaraRuleSeverityLow         YaraRuleSeverity = "LOW"         // Low.
+	YaraRuleSeverityMedium      YaraRuleSeverity = "MEDIUM"      // Medium.
+	YaraRuleSeverityHigh        YaraRuleSeverity = "HIGH"        // High.
+	YaraRuleSeverityCritical    YaraRuleSeverity = "CRITICAL"    // Critical.
 )
 
 // ZendeskTicketContextType represents the type of the ticket context.
