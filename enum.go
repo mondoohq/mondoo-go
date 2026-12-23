@@ -1206,6 +1206,11 @@ const (
 	ClientIntegrationTypeTwilio                    ClientIntegrationType = "TWILIO"
 	ClientIntegrationTypeZendesk                   ClientIntegrationType = "ZENDESK"
 	ClientIntegrationTypeDuo                       ClientIntegrationType = "DUO"
+	ClientIntegrationTypeNewrelic                  ClientIntegrationType = "NEWRELIC"
+	ClientIntegrationTypeDockercloud               ClientIntegrationType = "DOCKERCLOUD"
+	ClientIntegrationTypeOnepassword               ClientIntegrationType = "ONEPASSWORD"
+	ClientIntegrationTypeAiven                     ClientIntegrationType = "AIVEN"
+	ClientIntegrationTypeLinode                    ClientIntegrationType = "LINODE"
 )
 
 // ComparisonOperator represents comparison operators for filtering.
@@ -1433,6 +1438,11 @@ const (
 	CredentialV2KindPlanetscaleServiceToken  CredentialV2Kind = "PLANETSCALE_SERVICE_TOKEN"   // PlanetScale service token: its id and the token. For the PlanetScale scan integration.
 	CredentialV2KindTwilioApiKey             CredentialV2Kind = "TWILIO_API_KEY"              // Twilio API key: the account SID, the key SID and the secret. For the Twilio scan integration.
 	CredentialV2KindDuoAdminApiKey           CredentialV2Kind = "DUO_ADMIN_API_KEY"           // Duo Admin API keys: the API hostname, the integration key and the secret key. For the Cisco Duo scan integration.
+	CredentialV2KindNewrelicApiKey           CredentialV2Kind = "NEWRELIC_API_KEY"            // New Relic user API key and the data region it belongs to. For the New Relic scan integration.
+	CredentialV2KindDockercloudAccessToken   CredentialV2Kind = "DOCKERCLOUD_ACCESS_TOKEN"    // Docker access token and the Docker ID or organization it was issued to. For the Docker scan integration.
+	CredentialV2KindOnepasswordOauthClient   CredentialV2Kind = "ONEPASSWORD_OAUTH_CLIENT"    // 1Password OAuth application for the Users and Events APIs, its region and account. For the 1Password scan integration.
+	CredentialV2KindAivenApiToken            CredentialV2Kind = "AIVEN_API_TOKEN"             // Aiven API token. For the Aiven scan integration.
+	CredentialV2KindLinodeApiToken           CredentialV2Kind = "LINODE_API_TOKEN"            // Linode personal access token. For the Linode scan integration.
 )
 
 // CredentialV2OrderField represents field to order typed credentials by.
@@ -1527,6 +1537,11 @@ const (
 	CredentialV2SecretFieldPlanetscaleServiceToken  CredentialV2SecretField = "PLANETSCALE_SERVICE_TOKEN"
 	CredentialV2SecretFieldTwilioApiKey             CredentialV2SecretField = "TWILIO_API_KEY"
 	CredentialV2SecretFieldDuoAdminApiKey           CredentialV2SecretField = "DUO_ADMIN_API_KEY"
+	CredentialV2SecretFieldNewrelicApiKey           CredentialV2SecretField = "NEWRELIC_API_KEY"
+	CredentialV2SecretFieldDockercloudAccessToken   CredentialV2SecretField = "DOCKERCLOUD_ACCESS_TOKEN"
+	CredentialV2SecretFieldOnepasswordOauthClient   CredentialV2SecretField = "ONEPASSWORD_OAUTH_CLIENT"
+	CredentialV2SecretFieldAivenApiToken            CredentialV2SecretField = "AIVEN_API_TOKEN"
+	CredentialV2SecretFieldLinodeApiToken           CredentialV2SecretField = "LINODE_API_TOKEN"
 )
 
 // CrowdstrikeFalconFindingType represents kinds of CrowdStrike Falcon findings an integration imports.
@@ -10543,6 +10558,11 @@ const (
 	IntegrationTypeTwilio                    IntegrationType = "TWILIO"
 	IntegrationTypeZendesk                   IntegrationType = "ZENDESK"
 	IntegrationTypeDuo                       IntegrationType = "DUO"
+	IntegrationTypeNewrelic                  IntegrationType = "NEWRELIC"
+	IntegrationTypeDockercloud               IntegrationType = "DOCKERCLOUD"
+	IntegrationTypeOnepassword               IntegrationType = "ONEPASSWORD"
+	IntegrationTypeAiven                     IntegrationType = "AIVEN"
+	IntegrationTypeLinode                    IntegrationType = "LINODE"
 )
 
 // InterconnectionEdgeType represents edge type in the asset interconnection graph.
@@ -10823,6 +10843,18 @@ type MqueryType string
 const (
 	MqueryTypeData    MqueryType = "DATA"
 	MqueryTypeScoring MqueryType = "SCORING"
+)
+
+// MvdBinaryDigestState represents the most significant thing a binary lookup found, in this order.
+type MvdBinaryDigestState string
+
+// The most significant thing a binary lookup found, in this order.
+const (
+	MvdBinaryDigestStateMalicious  MvdBinaryDigestState = "MALICIOUS"  // A malware report names the digest.
+	MvdBinaryDigestStateIdentified MvdBinaryDigestState = "IDENTIFIED" // A known release binary.
+	MvdBinaryDigestStateKnownGood  MvdBinaryDigestState = "KNOWN_GOOD" // A file of a published software package.
+	MvdBinaryDigestStateNotFound   MvdBinaryDigestState = "NOT_FOUND"  // Not in the data.
+	MvdBinaryDigestStateInvalid    MvdBinaryDigestState = "INVALID"    // Not a sha256, sha1 or md5 in hex.
 )
 
 // MvdCweOrderField represents orderable CWE fields.
