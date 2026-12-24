@@ -11251,6 +11251,15 @@ const (
 	PlanAssessmentModeWait  PlanAssessmentMode = "WAIT"  // Wait until no step is `ASSESSING`, for at most 60 seconds, then return the plan as it is. Steps still open come back `ASSESSING` and finish in the background; a slow assessment is never an error.
 )
 
+// PlanCaseCoverage represents what of a plan a Case covers.
+type PlanCaseCoverage string
+
+// What of a plan a Case covers.
+const (
+	PlanCaseCoverageNonAutomated PlanCaseCoverage = "NON_AUTOMATED" // The non-automated items the selector names.
+	PlanCaseCoverageAll          PlanCaseCoverage = "ALL"           // Every open finding the plan fixes, on each asset it fixes it on, including the fixes Mondoo delivers. The plan's exceptions are left out.
+)
+
 // PlanCompletion represents how a plan came out once every phase ended (`Plan.completion`).
 type PlanCompletion string
 

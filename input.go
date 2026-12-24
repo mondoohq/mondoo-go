@@ -2361,15 +2361,23 @@ type CreatePersonInput struct {
 	Name *String `json:"name,omitempty" tfgen:"required=0"`
 }
 
-// CreatePlanCaseInput represents open a Mondoo Case for a final plan's non-automated items.
+// CreatePlanCaseInput represents open a Mondoo Case for a final plan: for its non-automated items, or for the whole plan.
 type CreatePlanCaseInput struct {
 	// The plan, which must be final. (Required.)
 	PlanMrn String `json:"planMrn" tfgen:"required=1"`
-	// The non-automated items: by `assetMrns`, `subjectMrns` or exact `steps`, in the phase `phaseOrdinal` names or, omitted, in every phase. Criteria and packages are not accepted. (Required.)
-	Selector PlanStepSelectionInput `json:"selector" tfgen:"required=1"`
 
-	// The Case's title, at most 200 characters. Omitted composes one from the plan and the items. (Optional.)
+	// What of the plan the Case covers. (Optional.)
+	Coverage *PlanCaseCoverage `json:"coverage,omitempty" tfgen:"required=0"`
+	// The non-automated items: by `assetMrns`, `subjectMrns` or exact `steps`, in the phase `phaseOrdinal` names or, omitted, in every phase. Criteria and packages are not accepted. Required with coverage `NON_AUTOMATED`, refused with `ALL`. (Optional.)
+	Selector *PlanStepSelectionInput `json:"selector,omitempty" tfgen:"required=0"`
+	// The Case's title, at most 200 characters. Omitted composes one from the plan and what the Case covers. (Optional.)
 	Title *String `json:"title,omitempty" tfgen:"required=0"`
+	// The ticketing integration to file the external ticket through: one of the plan's space, or of its organization. Omitted leaves the ticket to the integrations that file one for every new Case. (Optional.)
+	IntegrationMrn *String `json:"integrationMrn,omitempty" tfgen:"required=0"`
+	// Where the integration files the ticket, for example the Jira project. Most types of integration need it. Only with `integrationMrn`. (Optional.)
+	TicketConfig *CaseTicketConfigInput `json:"ticketConfig,omitempty" tfgen:"required=0"`
+	// Text to add to the external ticket. Only with `integrationMrn`. (Optional.)
+	Notes *String `json:"notes,omitempty" tfgen:"required=0"`
 }
 
 // CreatePlanFromPromptInput represents a custom plan to create, from what the person asks for.
@@ -6971,7 +6979,7 @@ type RelatedAssetFilterInput struct {
 	State *[]AssetState `json:"state,omitempty" tfgen:"required=0"`
 	// Filter related assets by managed status. (Optional.)
 	Managed *Boolean `json:"managed,omitempty" tfgen:"required=0"`
-	// Filter related assets by labels. Entries OR together, as in assets(labels:). (Optional.)
+	// Filter related assets by labels. Entries match as in assets(labels:). (Optional.)
 	Labels *[]KeyValueInput `json:"labels,omitempty" tfgen:"required=0"`
 }
 
