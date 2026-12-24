@@ -37,6 +37,29 @@ const (
 	AccessPrivate       Access = "PRIVATE"
 )
 
+// ActionEventKind represents what an action did.
+type ActionEventKind string
+
+// What an action did.
+const (
+	ActionEventKindFix     ActionEventKind = "FIX"     // A fix of findings was delivered.
+	ActionEventKindRemove  ActionEventKind = "REMOVE"  // Software was removed.
+	ActionEventKindUpgrade ActionEventKind = "UPGRADE" // Software was upgraded for its own sake, not to fix a finding.
+	ActionEventKindUndo    ActionEventKind = "UNDO"    // What an action delivered was taken back: a fix, a removal or an upgrade.
+)
+
+// ActionEventStatus represents the result of an action.
+type ActionEventStatus string
+
+// The result of an action.
+const (
+	ActionEventStatusInProgress  ActionEventStatus = "IN_PROGRESS" // Started, with no result yet: it runs, or waits for a restart or a scan.
+	ActionEventStatusSucceeded   ActionEventStatus = "SUCCEEDED"   // The action did what it was started for.
+	ActionEventStatusFailed      ActionEventStatus = "FAILED"      // The action failed, or never ran.
+	ActionEventStatusUnconfirmed ActionEventStatus = "UNCONFIRMED" // Ended without a proof that this action did what it was started for.
+	ActionEventStatusSkipped     ActionEventStatus = "SKIPPED"     // Handed over, but not carried out: deferred, declined or no longer needed.
+)
+
 // ActionSetConsiderationKind represents what kind of operational consequence a consideration is (RFC-232). The vocabulary grows when a change has a consequence none of these names.
 type ActionSetConsiderationKind string
 
@@ -1211,6 +1234,15 @@ const (
 	ClientIntegrationTypeOnepassword               ClientIntegrationType = "ONEPASSWORD"
 	ClientIntegrationTypeAiven                     ClientIntegrationType = "AIVEN"
 	ClientIntegrationTypeLinode                    ClientIntegrationType = "LINODE"
+	ClientIntegrationTypeScaleway                  ClientIntegrationType = "SCALEWAY"
+	ClientIntegrationTypeOvhcloud                  ClientIntegrationType = "OVHCLOUD"
+	ClientIntegrationTypeExoscale                  ClientIntegrationType = "EXOSCALE"
+	ClientIntegrationTypeIbm                       ClientIntegrationType = "IBM"
+	ClientIntegrationTypeNetlify                   ClientIntegrationType = "NETLIFY"
+	ClientIntegrationTypeClickhousecloud           ClientIntegrationType = "CLICKHOUSECLOUD"
+	ClientIntegrationTypeCodesphere                ClientIntegrationType = "CODESPHERE"
+	ClientIntegrationTypeFastly                    ClientIntegrationType = "FASTLY"
+	ClientIntegrationTypeNotion                    ClientIntegrationType = "NOTION"
 )
 
 // ComparisonOperator represents comparison operators for filtering.
@@ -1443,6 +1475,15 @@ const (
 	CredentialV2KindOnepasswordOauthClient   CredentialV2Kind = "ONEPASSWORD_OAUTH_CLIENT"    // 1Password OAuth application for the Users and Events APIs, its region and account. For the 1Password scan integration.
 	CredentialV2KindAivenApiToken            CredentialV2Kind = "AIVEN_API_TOKEN"             // Aiven API token. For the Aiven scan integration.
 	CredentialV2KindLinodeApiToken           CredentialV2Kind = "LINODE_API_TOKEN"            // Linode personal access token. For the Linode scan integration.
+	CredentialV2KindScalewayApiKey           CredentialV2Kind = "SCALEWAY_API_KEY"            // Scaleway API key, its access key and secret key. For the Scaleway scan integration.
+	CredentialV2KindOvhcloudOauthClient      CredentialV2Kind = "OVHCLOUD_OAUTH_CLIENT"       // OVHcloud service account (OAuth2 client credentials) and its API region. For the OVHcloud scan integration.
+	CredentialV2KindExoscaleApiKey           CredentialV2Kind = "EXOSCALE_API_KEY"            // Exoscale API key and secret. For the Exoscale scan integration.
+	CredentialV2KindIbmApiKey                CredentialV2Kind = "IBM_API_KEY"                 // IBM Cloud API key. For the IBM Cloud scan integration.
+	CredentialV2KindNetlifyAccessToken       CredentialV2Kind = "NETLIFY_ACCESS_TOKEN"        // Netlify personal access token. For the Netlify scan integration.
+	CredentialV2KindClickhousecloudApiKey    CredentialV2Kind = "CLICKHOUSECLOUD_API_KEY"     // ClickHouse Cloud API key and the organization it belongs to. For the ClickHouse Cloud scan integration.
+	CredentialV2KindCodesphereApiToken       CredentialV2Kind = "CODESPHERE_API_TOKEN"        // Codesphere API token. For the Codesphere scan integration.
+	CredentialV2KindFastlyApiToken           CredentialV2Kind = "FASTLY_API_TOKEN"            // Fastly API token. For the Fastly scan integration.
+	CredentialV2KindNotionIntegrationToken   CredentialV2Kind = "NOTION_INTEGRATION_TOKEN"    // Notion internal integration token. For the Notion scan integration.
 )
 
 // CredentialV2OrderField represents field to order typed credentials by.
@@ -1542,6 +1583,15 @@ const (
 	CredentialV2SecretFieldOnepasswordOauthClient   CredentialV2SecretField = "ONEPASSWORD_OAUTH_CLIENT"
 	CredentialV2SecretFieldAivenApiToken            CredentialV2SecretField = "AIVEN_API_TOKEN"
 	CredentialV2SecretFieldLinodeApiToken           CredentialV2SecretField = "LINODE_API_TOKEN"
+	CredentialV2SecretFieldScalewayApiKey           CredentialV2SecretField = "SCALEWAY_API_KEY"
+	CredentialV2SecretFieldOvhcloudOauthClient      CredentialV2SecretField = "OVHCLOUD_OAUTH_CLIENT"
+	CredentialV2SecretFieldExoscaleApiKey           CredentialV2SecretField = "EXOSCALE_API_KEY"
+	CredentialV2SecretFieldIbmApiKey                CredentialV2SecretField = "IBM_API_KEY"
+	CredentialV2SecretFieldNetlifyAccessToken       CredentialV2SecretField = "NETLIFY_ACCESS_TOKEN"
+	CredentialV2SecretFieldClickhousecloudApiKey    CredentialV2SecretField = "CLICKHOUSECLOUD_API_KEY"
+	CredentialV2SecretFieldCodesphereApiToken       CredentialV2SecretField = "CODESPHERE_API_TOKEN"
+	CredentialV2SecretFieldFastlyApiToken           CredentialV2SecretField = "FASTLY_API_TOKEN"
+	CredentialV2SecretFieldNotionIntegrationToken   CredentialV2SecretField = "NOTION_INTEGRATION_TOKEN"
 )
 
 // CrowdstrikeFalconFindingType represents kinds of CrowdStrike Falcon findings an integration imports.
@@ -10563,6 +10613,15 @@ const (
 	IntegrationTypeOnepassword               IntegrationType = "ONEPASSWORD"
 	IntegrationTypeAiven                     IntegrationType = "AIVEN"
 	IntegrationTypeLinode                    IntegrationType = "LINODE"
+	IntegrationTypeScaleway                  IntegrationType = "SCALEWAY"
+	IntegrationTypeOvhcloud                  IntegrationType = "OVHCLOUD"
+	IntegrationTypeExoscale                  IntegrationType = "EXOSCALE"
+	IntegrationTypeIbm                       IntegrationType = "IBM"
+	IntegrationTypeNetlify                   IntegrationType = "NETLIFY"
+	IntegrationTypeClickhousecloud           IntegrationType = "CLICKHOUSECLOUD"
+	IntegrationTypeCodesphere                IntegrationType = "CODESPHERE"
+	IntegrationTypeFastly                    IntegrationType = "FASTLY"
+	IntegrationTypeNotion                    IntegrationType = "NOTION"
 )
 
 // InterconnectionEdgeType represents edge type in the asset interconnection graph.
