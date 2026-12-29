@@ -386,7 +386,7 @@ type AggregateScoreType string
 // Aggregate score type field.
 const (
 	AggregateScoreTypeVulnerability     AggregateScoreType = "VULNERABILITY"
-	AggregateScoreTypeAdvisory          AggregateScoreType = "ADVISORY" // An advisory finding. Until 2026-12-27 a filter on ADVISORY also matches EOL_OS, EOL_SOFTWARE and EOL_HARDWARE, and responses report those findings as ADVISORY. After that date it matches advisories only: filter on the EOL types to get end-of-life findings.
+	AggregateScoreTypeAdvisory          AggregateScoreType = "ADVISORY" // An advisory finding. A filter on ADVISORY does not match end-of-life findings: filter on EOL_OS, EOL_SOFTWARE or EOL_HARDWARE to get them.
 	AggregateScoreTypeCheck             AggregateScoreType = "CHECK"
 	AggregateScoreTypePolicy            AggregateScoreType = "POLICY"
 	AggregateScoreTypeRisk              AggregateScoreType = "RISK"
@@ -404,9 +404,9 @@ const (
 	AggregateScoreTypeMalware           AggregateScoreType = "MALWARE"            // A malware finding. A finding-exchange finding categorized as MALWARE (ADR-106).
 	AggregateScoreTypeThreat            AggregateScoreType = "THREAT"             // A threat/exposure finding (e.g. an exposed network service). A finding-exchange finding categorized as THREAT (ADR-106).
 	AggregateScoreTypeInformational     AggregateScoreType = "INFORMATIONAL"      // An informational finding — no pass/fail severity. A finding-exchange finding categorized as INFORMATIONAL (ADR-106).
-	AggregateScoreTypeEolOs             AggregateScoreType = "EOL_OS"             // An end-of-life operating system finding (ADR-285). Until 2026-12-27 a filter on ADVISORY also matches these; after that, filter on this type.
-	AggregateScoreTypeEolSoftware       AggregateScoreType = "EOL_SOFTWARE"       // An end-of-life software finding (ADR-285). Until 2026-12-27 a filter on ADVISORY also matches these; after that, filter on this type.
-	AggregateScoreTypeEolHardware       AggregateScoreType = "EOL_HARDWARE"       // An end-of-life hardware finding (ADR-285). Defined for a later hardware source; nothing produces it yet.
+	AggregateScoreTypeEolOs             AggregateScoreType = "EOL_OS"             // An end-of-life operating system finding.
+	AggregateScoreTypeEolSoftware       AggregateScoreType = "EOL_SOFTWARE"       // An end-of-life software finding.
+	AggregateScoreTypeEolHardware       AggregateScoreType = "EOL_HARDWARE"       // An end-of-life hardware finding. Defined for a later hardware source; nothing produces it yet.
 	AggregateScoreTypeOther             AggregateScoreType = "OTHER"
 )
 
@@ -924,6 +924,29 @@ const (
 	AttackSurfaceScanStatusTimedOut      AttackSurfaceScanStatus = "TIMED_OUT"
 	AttackSurfaceScanStatusAborted       AttackSurfaceScanStatus = "ABORTED"        // The scanner gave up on the job (heartbeat lost / abandoned).
 	AttackSurfaceScanStatusNotApplicable AttackSurfaceScanStatus = "NOT_APPLICABLE" // The scanner had nothing to do for this domain.
+)
+
+// AttackSurfaceTargetVerificationState represents whether the modules that require a verified domain run on a target. They run only when it is VERIFIED.
+type AttackSurfaceTargetVerificationState string
+
+// Whether the modules that require a verified domain run on a target. They run only when it is VERIFIED.
+const (
+	AttackSurfaceTargetVerificationStateVerified    AttackSurfaceTargetVerificationState = "VERIFIED"     // The organization verified the domain, and the proof covers everything the scan reaches.
+	AttackSurfaceTargetVerificationStateHostOnly    AttackSurfaceTargetVerificationState = "HOST_ONLY"    // Only this host is verified, and the scan also reaches its subdomains. Verify the root domain with a DNS record.
+	AttackSurfaceTargetVerificationStatePending     AttackSurfaceTargetVerificationState = "PENDING"      // The verification was started, and the proof was not found yet.
+	AttackSurfaceTargetVerificationStateLapsed      AttackSurfaceTargetVerificationState = "LAPSED"       // The domain was verified, and its proof is gone.
+	AttackSurfaceTargetVerificationStateNotVerified AttackSurfaceTargetVerificationState = "NOT_VERIFIED" // The organization has not verified the domain.
+	AttackSurfaceTargetVerificationStateIpAddress   AttackSurfaceTargetVerificationState = "IP_ADDRESS"   // An IP address, which cannot be verified.
+)
+
+// AttackSurfaceVerifiedModule represents an attack-surface scan module that can require a verified domain.
+type AttackSurfaceVerifiedModule string
+
+// An attack-surface scan module that can require a verified domain.
+const (
+	AttackSurfaceVerifiedModuleWebScan               AttackSurfaceVerifiedModule = "WEB_SCAN"               // The dynamic web application scan (DAST).
+	AttackSurfaceVerifiedModuleVulnerabilityScanning AttackSurfaceVerifiedModule = "VULNERABILITY_SCANNING" // The active checks for known vulnerabilities and misconfigurations.
+	AttackSurfaceVerifiedModulePortScan              AttackSurfaceVerifiedModule = "PORT_SCAN"              // The scan for open ports and exposed services.
 )
 
 // AuditLogFilterType represents supported filter types for audit log suggestions.
@@ -1523,6 +1546,10 @@ const (
 	CredentialV2KindDropboxOauth                CredentialV2Kind = "DROPBOX_OAUTH"                  // Grant to the Mondoo Dropbox app, a read-only grant for one Dropbox team. Created by the server when the customer connects Dropbox through the Mondoo app; it cannot be created or rotated from a form. Reconnect the integration to renew it.
 	CredentialV2KindZendeskOauth                CredentialV2Kind = "ZENDESK_OAUTH"                  // A Zendesk connection made through the Mondoo Zendesk OAuth client: the grant a Zendesk user gave for one account, for Zendesk ticketing or the Zendesk scan. Created by the server when the customer connects Zendesk; it cannot be created or rotated from a form. Reconnect the integration to renew it. Replaces Zendesk API tokens, which Zendesk ends on 2027-04-30.
 	CredentialV2KindHerokuOauth                 CredentialV2Kind = "HEROKU_OAUTH"                   // A Heroku connection made through the Mondoo Heroku OAuth app: the grant a Heroku user gave for their account, for the Heroku scan. Created by the server when the customer connects Heroku; it cannot be created or rotated from a form. Reconnect the integration to renew it.
+	CredentialV2KindLinodeOauth                 CredentialV2Kind = "LINODE_OAUTH"                   // A Linode connection made through the Mondoo Linode OAuth app: the grant a Linode user gave for their account, for the Linode scan. Created by the server when the customer connects Linode; it cannot be created or rotated from a form. Reconnect the integration to renew it.
+	CredentialV2KindNotionOauth                 CredentialV2Kind = "NOTION_OAUTH"                   // A Notion connection made through the Mondoo Notion OAuth app: the grant a Notion user gave for their workspace, for the Notion scan. Created by the server when the customer connects Notion; it cannot be created or rotated from a form. Reconnect the integration to renew it.
+	CredentialV2KindHuggingfaceOauth            CredentialV2Kind = "HUGGINGFACE_OAUTH"              // A Hugging Face connection made through the Mondoo Hugging Face OAuth app: the grant a Hugging Face user gave, for the Hugging Face scan. Created by the server when the customer connects Hugging Face; it cannot be created or rotated from a form. Reconnect the integration to renew it.
+	CredentialV2KindPlanetscaleOauth            CredentialV2Kind = "PLANETSCALE_OAUTH"              // A PlanetScale connection made through the Mondoo PlanetScale OAuth app: the grant a PlanetScale user gave for their organization, for the PlanetScale scan. Created by the server when the customer connects PlanetScale; it cannot be created or rotated from a form. Reconnect the integration to renew it.
 )
 
 // CredentialV2OrderField represents field to order typed credentials by.
@@ -1801,6 +1828,27 @@ const (
 	DocumentTypeVulnerabilitiesReport       DocumentType = "VULNERABILITIES_REPORT"
 	DocumentTypePolicyAggregateScoresExport DocumentType = "POLICY_AGGREGATE_SCORES_EXPORT"
 	DocumentTypeAuditLogExport              DocumentType = "AUDIT_LOG_EXPORT"
+)
+
+// DomainVerificationMethod represents how control of a domain is proven.
+type DomainVerificationMethod string
+
+// How control of a domain is proven.
+const (
+	DomainVerificationMethodDnsTxt   DomainVerificationMethod = "DNS_TXT"   // A DNS TXT record. For a registrable domain, such as example.com, it covers every subdomain too.
+	DomainVerificationMethodHttpFile DomainVerificationMethod = "HTTP_FILE" // A file on the domain's website. Covers that exact host only.
+	DomainVerificationMethodMetaTag  DomainVerificationMethod = "META_TAG"  // A meta tag in the head of the domain's homepage. Covers that exact host only.
+)
+
+// DomainVerificationState represents whether a domain is verified.
+type DomainVerificationState string
+
+// Whether a domain is verified.
+const (
+	DomainVerificationStatePending  DomainVerificationState = "PENDING"  // The proof was not checked yet.
+	DomainVerificationStateVerified DomainVerificationState = "VERIFIED" // The proof was found. It is checked again at least once a day.
+	DomainVerificationStateLapsed   DomainVerificationState = "LAPSED"   // The domain was verified, and its proof is gone. Publish the same proof and check again.
+	DomainVerificationStateFailed   DomainVerificationState = "FAILED"   // The last check did not find the proof, and the domain was never verified.
 )
 
 // EOLStatus represents end-of-life status of an operating system (`Asset.eol`) or a package (`Software.eol`), classified relative to the space's EOL warning window (`eolAssetsConfiguration.monthsInAdvance`, default 6 months) — the same window that drives the EOL risk factor, so the status is consistent across the product.
@@ -2110,7 +2158,7 @@ type FindingType string
 const (
 	FindingTypeCheck         FindingType = "CHECK"
 	FindingTypeCve           FindingType = "CVE"
-	FindingTypeAdvisory      FindingType = "ADVISORY" // An advisory finding. Until 2026-12-27 a filter on ADVISORY also matches EOL_OS, EOL_SOFTWARE and EOL_HARDWARE, and responses report those findings as ADVISORY. After that date it matches advisories only: filter on the EOL types to get end-of-life findings.
+	FindingTypeAdvisory      FindingType = "ADVISORY" // An advisory finding. A filter on ADVISORY does not match end-of-life findings: filter on EOL_OS, EOL_SOFTWARE or EOL_HARDWARE to get them.
 	FindingTypePackage       FindingType = "PACKAGE"
 	FindingTypeOsPackage     FindingType = "OS_PACKAGE"
 	FindingTypeAppPackage    FindingType = "APP_PACKAGE"
@@ -2119,9 +2167,9 @@ const (
 	FindingTypeInformational FindingType = "INFORMATIONAL"
 	FindingTypeSecurity      FindingType = "SECURITY"
 	FindingTypeSecret        FindingType = "SECRET"
-	FindingTypeEolOs         FindingType = "EOL_OS"       // An end-of-life operating system (ADR-285). Until 2026-12-27 a filter on ADVISORY also matches these; after that, filter on this type.
-	FindingTypeEolSoftware   FindingType = "EOL_SOFTWARE" // An end-of-life software product (ADR-285). Until 2026-12-27 a filter on ADVISORY also matches these; after that, filter on this type.
-	FindingTypeEolHardware   FindingType = "EOL_HARDWARE" // End-of-life hardware (ADR-285). Defined for a later hardware source; nothing produces it yet.
+	FindingTypeEolOs         FindingType = "EOL_OS"       // An end-of-life operating system.
+	FindingTypeEolSoftware   FindingType = "EOL_SOFTWARE" // An end-of-life software product.
+	FindingTypeEolHardware   FindingType = "EOL_HARDWARE" // End-of-life hardware. Defined for a later hardware source; nothing produces it yet.
 )
 
 // FindingsOrderField represents findings order field.
@@ -12109,7 +12157,7 @@ const (
 	PlanWaitKindPerson              PlanWaitKind = "PERSON"               // A person's work: a pull request that conflicts with its base and must be fixed before it can be merged. No bound.
 	PlanWaitKindReboot              PlanWaitKind = "REBOOT"               // A reboot the change needs. Bound: 7 days under the reboot policy `NONE`, the grace period and 24 hours under `GRACE`.
 	PlanWaitKindServiceRestart      PlanWaitKind = "SERVICE_RESTART"      // A service restart the change needs; never shown as a reboot. Bound as `REBOOT`.
-	PlanWaitKindScan                PlanWaitKind = "SCAN"                 // The confirmation scan that decides the step's validation; after a restart, the scan after the restart. Bound: 24 hours.
+	PlanWaitKindScan                PlanWaitKind = "SCAN"                 // The confirmation scan that decides the step's validation; after a restart, the scan after the restart. Bound: 7 days.
 )
 
 // PlatformKind represents platform kind.
