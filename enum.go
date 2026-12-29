@@ -1243,6 +1243,25 @@ const (
 	ClientIntegrationTypeCodesphere                ClientIntegrationType = "CODESPHERE"
 	ClientIntegrationTypeFastly                    ClientIntegrationType = "FASTLY"
 	ClientIntegrationTypeNotion                    ClientIntegrationType = "NOTION"
+	ClientIntegrationTypeDatadog                   ClientIntegrationType = "DATADOG"
+	ClientIntegrationTypeGrafana                   ClientIntegrationType = "GRAFANA"
+	ClientIntegrationTypeTogether                  ClientIntegrationType = "TOGETHER"
+	ClientIntegrationTypeHuggingface               ClientIntegrationType = "HUGGINGFACE"
+	ClientIntegrationTypeInwx                      ClientIntegrationType = "INWX"
+	ClientIntegrationTypeAuth0                     ClientIntegrationType = "AUTH0"
+	ClientIntegrationTypeBitwarden                 ClientIntegrationType = "BITWARDEN"
+	ClientIntegrationTypeJumpcloud                 ClientIntegrationType = "JUMPCLOUD"
+	ClientIntegrationTypeZoom                      ClientIntegrationType = "ZOOM"
+	ClientIntegrationTypeDoppler                   ClientIntegrationType = "DOPPLER"
+	ClientIntegrationTypeHcp                       ClientIntegrationType = "HCP"
+	ClientIntegrationTypeAkeyless                  ClientIntegrationType = "AKEYLESS"
+	ClientIntegrationTypeArtifactory               ClientIntegrationType = "ARTIFACTORY"
+	ClientIntegrationTypeMistral                   ClientIntegrationType = "MISTRAL"
+	ClientIntegrationTypeAlicloud                  ClientIntegrationType = "ALICLOUD"
+	ClientIntegrationTypeTencentcloud              ClientIntegrationType = "TENCENTCLOUD"
+	ClientIntegrationTypeDropbox                   ClientIntegrationType = "DROPBOX"
+	ClientIntegrationTypeJamfScan                  ClientIntegrationType = "JAMF_SCAN"
+	ClientIntegrationTypeElasticsearch             ClientIntegrationType = "ELASTICSEARCH"
 )
 
 // ComparisonOperator represents comparison operators for filtering.
@@ -1394,96 +1413,116 @@ type CredentialV2Kind string
 
 // The kind of secret a typed credential holds. The kind is a property of the payload itself, so it can never disagree with what is stored, and it cannot be changed after creation.
 const (
-	CredentialV2KindUnknown                  CredentialV2Kind = "UNKNOWN"                     // A kind this build has no case for. Expect never to see it: the stored column is validated against the same set of kinds this schema declares, so a build cannot write one it does not itself know. It exists because `kind` is non-nullable and the mapping has to return *something* when it meets a string it does not recognise, and an undeclared value is the one answer that is always wrong — it would be rejected by the client's decoder rather than the server's, taking every other credential in the response down with it. This is the safe answer instead: the row still lists, with everything that does not depend on its kind intact. Never stored, and never accepted as input — a credential's kind is read from its payload.
-	CredentialV2KindGithubPat                CredentialV2Kind = "GITHUB_PAT"                  // GitHub personal access token, classic or fine-grained.
-	CredentialV2KindGithubApp                CredentialV2Kind = "GITHUB_APP"                  // Customer-supplied GitHub App: numeric app id plus its RSA private key.
-	CredentialV2KindSlack                    CredentialV2Kind = "SLACK"                       // Slack bot token.
-	CredentialV2KindAws                      CredentialV2Kind = "AWS"                         // Long-term AWS access key pair.
-	CredentialV2KindCrowdstrike              CredentialV2Kind = "CROWDSTRIKE"                 // CrowdStrike Falcon OAuth2 API client.
-	CredentialV2KindAnthropic                CredentialV2Kind = "ANTHROPIC"                   // Anthropic API key.
-	CredentialV2KindSpritesToken             CredentialV2Kind = "SPRITES_TOKEN"               // Sprites access token, used directly.
-	CredentialV2KindSpritesFlyMacaroon       CredentialV2Kind = "SPRITES_FLY_MACAROON"        // Fly.io macaroon, exchanged for a sprite access token at use time.
-	CredentialV2KindShodanApiKey             CredentialV2Kind = "SHODAN_API_KEY"              // Shodan API key.
-	CredentialV2KindCloudflareApiToken       CredentialV2Kind = "CLOUDFLARE_API_TOKEN"        // Cloudflare API token. Not the legacy global API key, which is a different shape.
-	CredentialV2KindHetznerApiToken          CredentialV2Kind = "HETZNER_API_TOKEN"           // Hetzner Cloud API token, scoped to the project that issued it.
-	CredentialV2KindDigitaloceanApiToken     CredentialV2Kind = "DIGITALOCEAN_API_TOKEN"      // DigitalOcean personal access token.
-	CredentialV2KindVercelApiToken           CredentialV2Kind = "VERCEL_API_TOKEN"            // Vercel API token.
-	CredentialV2KindOktaApiToken             CredentialV2Kind = "OKTA_API_TOKEN"              // Okta API token (SSWS), together with the org domain it belongs to.
-	CredentialV2KindAtlassianAdminApiToken   CredentialV2Kind = "ATLASSIAN_ADMIN_API_TOKEN"   // Atlassian organization admin API key, from admin.atlassian.com. The organization half of an Atlassian tenant; the site half is JIRA.
-	CredentialV2KindGitlabToken              CredentialV2Kind = "GITLAB_TOKEN"                // GitLab access token — personal, group or project.
-	CredentialV2KindEntraClientSecret        CredentialV2Kind = "ENTRA_CLIENT_SECRET"         // Microsoft Entra ID app registration authenticating with a client secret.
-	CredentialV2KindEntraCertificate         CredentialV2Kind = "ENTRA_CERTIFICATE"           // Microsoft Entra ID app registration authenticating with a certificate.
-	CredentialV2KindGcpServiceAccount        CredentialV2Kind = "GCP_SERVICE_ACCOUNT"         // Google Cloud service account key.
-	CredentialV2KindNextdnsApiKey            CredentialV2Kind = "NEXTDNS_API_KEY"             // NextDNS API key.
-	CredentialV2KindTailscaleApiKey          CredentialV2Kind = "TAILSCALE_API_KEY"           // Tailscale API access token, used directly.
-	CredentialV2KindTailscaleOauthClient     CredentialV2Kind = "TAILSCALE_OAUTH_CLIENT"      // Tailscale OAuth client, exchanged for an access token at use time.
-	CredentialV2KindStackitServiceAccountKey CredentialV2Kind = "STACKIT_SERVICE_ACCOUNT_KEY" // STACKIT service account key.
-	CredentialV2KindMongodbAtlas             CredentialV2Kind = "MONGODB_ATLAS"               // MongoDB Atlas programmatic API key pair.
-	CredentialV2KindDatabricksOauth          CredentialV2Kind = "DATABRICKS_OAUTH"            // Databricks service principal OAuth (machine-to-machine) client, at the account level.
-	CredentialV2KindOciApiKey                CredentialV2Kind = "OCI_API_KEY"                 // Oracle Cloud Infrastructure API signing key.
-	CredentialV2KindSnowflakeKeypair         CredentialV2Kind = "SNOWFLAKE_KEYPAIR"           // Snowflake key-pair (JWT) authentication credential.
-	CredentialV2KindJira                     CredentialV2Kind = "JIRA"                        // Jira Cloud (Atlassian) account email and API token.
-	CredentialV2KindJiraDataCenterBasic      CredentialV2Kind = "JIRA_DATA_CENTER_BASIC"      // Jira Data Center or Server account username and password, sent as HTTP basic auth.
-	CredentialV2KindJiraDataCenterPat        CredentialV2Kind = "JIRA_DATA_CENTER_PAT"        // Jira Data Center or Server personal access token, sent as an HTTP bearer token.
-	CredentialV2KindZendesk                  CredentialV2Kind = "ZENDESK"                     // Zendesk agent email and API token.
-	CredentialV2KindJamfOauth                CredentialV2Kind = "JAMF_OAUTH"                  // Jamf Pro API client, exchanged for a bearer token at use time.
-	CredentialV2KindTenableIo                CredentialV2Kind = "TENABLE_IO"                  // Tenable Vulnerability Management API key pair.
-	CredentialV2KindSnykApiToken             CredentialV2Kind = "SNYK_API_TOKEN"              // Snyk API token.
-	CredentialV2KindSonarqubeToken           CredentialV2Kind = "SONARQUBE_TOKEN"             // SonarQube or SonarCloud token.
-	CredentialV2KindElasticApiKey            CredentialV2Kind = "ELASTIC_API_KEY"             // Elasticsearch API key.
-	CredentialV2KindS3AccessKey              CredentialV2Kind = "S3_ACCESS_KEY"               // S3 access key pair for a non-AWS, S3-compatible endpoint.
-	CredentialV2KindTenableSc                CredentialV2Kind = "TENABLE_SC"                  // Tenable Security Center API key pair.
-	CredentialV2KindQualys                   CredentialV2Kind = "QUALYS"                      // Qualys account username and password.
-	CredentialV2KindSecurityScorecard        CredentialV2Kind = "SECURITY_SCORECARD"          // SecurityScorecard API token.
-	CredentialV2KindJfrogAccessToken         CredentialV2Kind = "JFROG_ACCESS_TOKEN"          // JFrog access token.
-	CredentialV2KindAzureBlobSas             CredentialV2Kind = "AZURE_BLOB_SAS"              // Azure Blob Storage container SAS URL.
-	CredentialV2KindSnowflakePassword        CredentialV2Kind = "SNOWFLAKE_PASSWORD"          // Snowflake user and password.
-	CredentialV2KindSnowflakePat             CredentialV2Kind = "SNOWFLAKE_PAT"               // Snowflake programmatic access token (PAT).
-	CredentialV2KindSplunkHecToken           CredentialV2Kind = "SPLUNK_HEC_TOKEN"            // Splunk HTTP Event Collector token.
-	CredentialV2KindKandjiApiToken           CredentialV2Kind = "KANDJI_API_TOKEN"            // Kandji (Iru) API token.
-	CredentialV2KindOpenvasCloud             CredentialV2Kind = "OPENVAS_CLOUD"               // Greenbone Cloud API token.
-	CredentialV2KindSentinelone              CredentialV2Kind = "SENTINELONE"                 // SentinelOne API token.
-	CredentialV2KindGenericHttp              CredentialV2Kind = "GENERIC_HTTP"                // Generic HTTP API credential: a single token or username/password presented by one of four standard schemes (bearer, header, query, basic). The catch-all for providers without a dedicated kind, used by workflow plugins.
-	CredentialV2KindWebhookSigning           CredentialV2Kind = "WEBHOOK_SIGNING"             // Shared secret used to VERIFY an inbound webhook. The only kind that points inward: nothing authenticates outbound with it, it is never dispatched to a scan job, and its health is structural rather than a probe — the counterparty holding the other copy is a third party nothing here can ask.
-	CredentialV2KindWebhookDelivery          CredentialV2Kind = "WEBHOOK_DELIVERY"            // The webhook ticketing integration's delivery authentication: the Standard Webhooks signing secret, the static auth header, or both, bound to the receiver's origin. One credential for both mechanisms. Health is structural: the counterparty is the customer's own receiver.
-	CredentialV2KindPostgresPassword         CredentialV2Kind = "POSTGRES_PASSWORD"           // A PostgreSQL user and password, and the server they are valid on, for the PostgreSQL export.
-	CredentialV2KindOpsi                     CredentialV2Kind = "OPSI"                        // An opsi service account, and the config server it is valid on, for the opsi fleet-scan integration.
-	CredentialV2KindSlackWebhook             CredentialV2Kind = "SLACK_WEBHOOK"               // A Slack incoming-webhook URL. Anyone with the URL can post to its channel. The workspace and webhook ids are read from the URL by the server.
-	CredentialV2KindTeamsWebhook             CredentialV2Kind = "TEAMS_WEBHOOK"               // A Microsoft Teams Workflows (Power Automate) webhook URL. Anyone with the URL can run the flow. The host and flow id are read from the URL by the server.
-	CredentialV2KindTelegramBotToken         CredentialV2Kind = "TELEGRAM_BOT_TOKEN"          // A Telegram Bot API token. Anyone with the token controls the bot. The bot id is read from the token by the server.
-	CredentialV2KindAction1                  CredentialV2Kind = "ACTION1"                     // An Action1 API client id and secret, for the Action1 fleet-scan integration. The region is the integration's, not the credential's.
-	CredentialV2KindSupabaseAccessToken      CredentialV2Kind = "SUPABASE_ACCESS_TOKEN"       // Supabase Management API access token: a personal access token or an OAuth access token. For the Supabase scan integration.
-	CredentialV2KindSupabaseOauth            CredentialV2Kind = "SUPABASE_OAUTH"              // A Supabase connection made through the Mondoo Supabase OAuth app: the read-only grant for one organization. Created by the server when the customer connects Supabase; it cannot be created or rotated from a form. Reconnect the integration to renew it.
-	CredentialV2KindOpenaiAdminApiKey        CredentialV2Kind = "OPENAI_ADMIN_API_KEY"        // OpenAI admin API key (sk-admin-...). Reads the organization's users, projects, keys and limits, for the OpenAI scan integration. Not a project key.
-	CredentialV2KindAnthropicAdminApiKey     CredentialV2Kind = "ANTHROPIC_ADMIN_API_KEY"     // Anthropic admin API key (sk-ant-admin...). Reads the organization's users, workspaces, keys and limits, for the Anthropic scan integration. Not the Claude API key that ANTHROPIC holds.
-	CredentialV2KindNeonApiKey               CredentialV2Kind = "NEON_API_KEY"                // Neon API key: a personal, organization or project-scoped key. For the Neon scan integration.
-	CredentialV2KindTfeApiToken              CredentialV2Kind = "TFE_API_TOKEN"               // HCP Terraform or Terraform Enterprise API token: a user, team or organization token, with the host it was issued on. For the HCP Terraform scan integration.
-	CredentialV2KindGodaddyApiKey            CredentialV2Kind = "GODADDY_API_KEY"             // GoDaddy API key and secret, for production or the OTE test environment. For the GoDaddy scan integration.
-	CredentialV2KindBuildkiteApiToken        CredentialV2Kind = "BUILDKITE_API_TOKEN"         // Buildkite API access token. For the Buildkite scan integration.
-	CredentialV2KindWorkosApiKey             CredentialV2Kind = "WORKOS_API_KEY"              // WorkOS secret API key (sk_...) of one environment. For the WorkOS scan integration.
-	CredentialV2KindSentryAuthToken          CredentialV2Kind = "SENTRY_AUTH_TOKEN"           // Sentry auth token, with the server it was issued on. For the Sentry scan integration.
-	CredentialV2KindPagerdutyApiKey          CredentialV2Kind = "PAGERDUTY_API_KEY"           // PagerDuty REST API key, with the service region of its account. For the PagerDuty scan integration.
-	CredentialV2KindLaunchdarklyAccessToken  CredentialV2Kind = "LAUNCHDARKLY_ACCESS_TOKEN"   // LaunchDarkly API access token, with the instance it was issued on. For the LaunchDarkly scan integration.
-	CredentialV2KindEnv0ApiKey               CredentialV2Kind = "ENV0_API_KEY"                // env0 organization API key: its id and secret. For the env0 scan integration.
-	CredentialV2KindHerokuApiKey             CredentialV2Kind = "HEROKU_API_KEY"              // Heroku API key. For the Heroku scan integration.
-	CredentialV2KindFlyioApiToken            CredentialV2Kind = "FLYIO_API_TOKEN"             // Fly.io access token. For the Fly.io scan integration.
-	CredentialV2KindPlanetscaleServiceToken  CredentialV2Kind = "PLANETSCALE_SERVICE_TOKEN"   // PlanetScale service token: its id and the token. For the PlanetScale scan integration.
-	CredentialV2KindTwilioApiKey             CredentialV2Kind = "TWILIO_API_KEY"              // Twilio API key: the account SID, the key SID and the secret. For the Twilio scan integration.
-	CredentialV2KindDuoAdminApiKey           CredentialV2Kind = "DUO_ADMIN_API_KEY"           // Duo Admin API keys: the API hostname, the integration key and the secret key. For the Cisco Duo scan integration.
-	CredentialV2KindNewrelicApiKey           CredentialV2Kind = "NEWRELIC_API_KEY"            // New Relic user API key and the data region it belongs to. For the New Relic scan integration.
-	CredentialV2KindDockercloudAccessToken   CredentialV2Kind = "DOCKERCLOUD_ACCESS_TOKEN"    // Docker access token and the Docker ID or organization it was issued to. For the Docker scan integration.
-	CredentialV2KindOnepasswordOauthClient   CredentialV2Kind = "ONEPASSWORD_OAUTH_CLIENT"    // 1Password OAuth application for the Users and Events APIs, its region and account. For the 1Password scan integration.
-	CredentialV2KindAivenApiToken            CredentialV2Kind = "AIVEN_API_TOKEN"             // Aiven API token. For the Aiven scan integration.
-	CredentialV2KindLinodeApiToken           CredentialV2Kind = "LINODE_API_TOKEN"            // Linode personal access token. For the Linode scan integration.
-	CredentialV2KindScalewayApiKey           CredentialV2Kind = "SCALEWAY_API_KEY"            // Scaleway API key, its access key and secret key. For the Scaleway scan integration.
-	CredentialV2KindOvhcloudOauthClient      CredentialV2Kind = "OVHCLOUD_OAUTH_CLIENT"       // OVHcloud service account (OAuth2 client credentials) and its API region. For the OVHcloud scan integration.
-	CredentialV2KindExoscaleApiKey           CredentialV2Kind = "EXOSCALE_API_KEY"            // Exoscale API key and secret. For the Exoscale scan integration.
-	CredentialV2KindIbmApiKey                CredentialV2Kind = "IBM_API_KEY"                 // IBM Cloud API key. For the IBM Cloud scan integration.
-	CredentialV2KindNetlifyAccessToken       CredentialV2Kind = "NETLIFY_ACCESS_TOKEN"        // Netlify personal access token. For the Netlify scan integration.
-	CredentialV2KindClickhousecloudApiKey    CredentialV2Kind = "CLICKHOUSECLOUD_API_KEY"     // ClickHouse Cloud API key and the organization it belongs to. For the ClickHouse Cloud scan integration.
-	CredentialV2KindCodesphereApiToken       CredentialV2Kind = "CODESPHERE_API_TOKEN"        // Codesphere API token. For the Codesphere scan integration.
-	CredentialV2KindFastlyApiToken           CredentialV2Kind = "FASTLY_API_TOKEN"            // Fastly API token. For the Fastly scan integration.
-	CredentialV2KindNotionIntegrationToken   CredentialV2Kind = "NOTION_INTEGRATION_TOKEN"    // Notion internal integration token. For the Notion scan integration.
+	CredentialV2KindUnknown                     CredentialV2Kind = "UNKNOWN"                        // A kind this build has no case for. Expect never to see it: the stored column is validated against the same set of kinds this schema declares, so a build cannot write one it does not itself know. It exists because `kind` is non-nullable and the mapping has to return *something* when it meets a string it does not recognise, and an undeclared value is the one answer that is always wrong — it would be rejected by the client's decoder rather than the server's, taking every other credential in the response down with it. This is the safe answer instead: the row still lists, with everything that does not depend on its kind intact. Never stored, and never accepted as input — a credential's kind is read from its payload.
+	CredentialV2KindGithubPat                   CredentialV2Kind = "GITHUB_PAT"                     // GitHub personal access token, classic or fine-grained.
+	CredentialV2KindGithubApp                   CredentialV2Kind = "GITHUB_APP"                     // Customer-supplied GitHub App: numeric app id plus its RSA private key.
+	CredentialV2KindSlack                       CredentialV2Kind = "SLACK"                          // Slack bot token.
+	CredentialV2KindAws                         CredentialV2Kind = "AWS"                            // Long-term AWS access key pair.
+	CredentialV2KindCrowdstrike                 CredentialV2Kind = "CROWDSTRIKE"                    // CrowdStrike Falcon OAuth2 API client.
+	CredentialV2KindAnthropic                   CredentialV2Kind = "ANTHROPIC"                      // Anthropic API key.
+	CredentialV2KindSpritesToken                CredentialV2Kind = "SPRITES_TOKEN"                  // Sprites access token, used directly.
+	CredentialV2KindSpritesFlyMacaroon          CredentialV2Kind = "SPRITES_FLY_MACAROON"           // Fly.io macaroon, exchanged for a sprite access token at use time.
+	CredentialV2KindShodanApiKey                CredentialV2Kind = "SHODAN_API_KEY"                 // Shodan API key.
+	CredentialV2KindCloudflareApiToken          CredentialV2Kind = "CLOUDFLARE_API_TOKEN"           // Cloudflare API token. Not the legacy global API key, which is a different shape.
+	CredentialV2KindHetznerApiToken             CredentialV2Kind = "HETZNER_API_TOKEN"              // Hetzner Cloud API token, scoped to the project that issued it.
+	CredentialV2KindDigitaloceanApiToken        CredentialV2Kind = "DIGITALOCEAN_API_TOKEN"         // DigitalOcean personal access token.
+	CredentialV2KindVercelApiToken              CredentialV2Kind = "VERCEL_API_TOKEN"               // Vercel API token.
+	CredentialV2KindOktaApiToken                CredentialV2Kind = "OKTA_API_TOKEN"                 // Okta API token (SSWS), together with the org domain it belongs to.
+	CredentialV2KindAtlassianAdminApiToken      CredentialV2Kind = "ATLASSIAN_ADMIN_API_TOKEN"      // Atlassian organization admin API key, from admin.atlassian.com. The organization half of an Atlassian tenant; the site half is JIRA.
+	CredentialV2KindGitlabToken                 CredentialV2Kind = "GITLAB_TOKEN"                   // GitLab access token — personal, group or project.
+	CredentialV2KindEntraClientSecret           CredentialV2Kind = "ENTRA_CLIENT_SECRET"            // Microsoft Entra ID app registration authenticating with a client secret.
+	CredentialV2KindEntraCertificate            CredentialV2Kind = "ENTRA_CERTIFICATE"              // Microsoft Entra ID app registration authenticating with a certificate.
+	CredentialV2KindGcpServiceAccount           CredentialV2Kind = "GCP_SERVICE_ACCOUNT"            // Google Cloud service account key.
+	CredentialV2KindNextdnsApiKey               CredentialV2Kind = "NEXTDNS_API_KEY"                // NextDNS API key.
+	CredentialV2KindTailscaleApiKey             CredentialV2Kind = "TAILSCALE_API_KEY"              // Tailscale API access token, used directly.
+	CredentialV2KindTailscaleOauthClient        CredentialV2Kind = "TAILSCALE_OAUTH_CLIENT"         // Tailscale OAuth client, exchanged for an access token at use time.
+	CredentialV2KindStackitServiceAccountKey    CredentialV2Kind = "STACKIT_SERVICE_ACCOUNT_KEY"    // STACKIT service account key.
+	CredentialV2KindMongodbAtlas                CredentialV2Kind = "MONGODB_ATLAS"                  // MongoDB Atlas programmatic API key pair.
+	CredentialV2KindDatabricksOauth             CredentialV2Kind = "DATABRICKS_OAUTH"               // Databricks service principal OAuth (machine-to-machine) client, at the account level.
+	CredentialV2KindOciApiKey                   CredentialV2Kind = "OCI_API_KEY"                    // Oracle Cloud Infrastructure API signing key.
+	CredentialV2KindSnowflakeKeypair            CredentialV2Kind = "SNOWFLAKE_KEYPAIR"              // Snowflake key-pair (JWT) authentication credential.
+	CredentialV2KindJira                        CredentialV2Kind = "JIRA"                           // Jira Cloud (Atlassian) account email and API token.
+	CredentialV2KindJiraDataCenterBasic         CredentialV2Kind = "JIRA_DATA_CENTER_BASIC"         // Jira Data Center or Server account username and password, sent as HTTP basic auth.
+	CredentialV2KindJiraDataCenterPat           CredentialV2Kind = "JIRA_DATA_CENTER_PAT"           // Jira Data Center or Server personal access token, sent as an HTTP bearer token.
+	CredentialV2KindZendesk                     CredentialV2Kind = "ZENDESK"                        // Zendesk agent email and API token.
+	CredentialV2KindJamfOauth                   CredentialV2Kind = "JAMF_OAUTH"                     // Jamf Pro API client, exchanged for a bearer token at use time.
+	CredentialV2KindTenableIo                   CredentialV2Kind = "TENABLE_IO"                     // Tenable Vulnerability Management API key pair.
+	CredentialV2KindSnykApiToken                CredentialV2Kind = "SNYK_API_TOKEN"                 // Snyk API token.
+	CredentialV2KindSonarqubeToken              CredentialV2Kind = "SONARQUBE_TOKEN"                // SonarQube or SonarCloud token.
+	CredentialV2KindElasticApiKey               CredentialV2Kind = "ELASTIC_API_KEY"                // Elasticsearch API key.
+	CredentialV2KindS3AccessKey                 CredentialV2Kind = "S3_ACCESS_KEY"                  // S3 access key pair for a non-AWS, S3-compatible endpoint.
+	CredentialV2KindTenableSc                   CredentialV2Kind = "TENABLE_SC"                     // Tenable Security Center API key pair.
+	CredentialV2KindQualys                      CredentialV2Kind = "QUALYS"                         // Qualys account username and password.
+	CredentialV2KindSecurityScorecard           CredentialV2Kind = "SECURITY_SCORECARD"             // SecurityScorecard API token.
+	CredentialV2KindJfrogAccessToken            CredentialV2Kind = "JFROG_ACCESS_TOKEN"             // JFrog access token.
+	CredentialV2KindAzureBlobSas                CredentialV2Kind = "AZURE_BLOB_SAS"                 // Azure Blob Storage container SAS URL.
+	CredentialV2KindSnowflakePassword           CredentialV2Kind = "SNOWFLAKE_PASSWORD"             // Snowflake user and password.
+	CredentialV2KindSnowflakePat                CredentialV2Kind = "SNOWFLAKE_PAT"                  // Snowflake programmatic access token (PAT).
+	CredentialV2KindSplunkHecToken              CredentialV2Kind = "SPLUNK_HEC_TOKEN"               // Splunk HTTP Event Collector token.
+	CredentialV2KindKandjiApiToken              CredentialV2Kind = "KANDJI_API_TOKEN"               // Kandji (Iru) API token.
+	CredentialV2KindOpenvasCloud                CredentialV2Kind = "OPENVAS_CLOUD"                  // Greenbone Cloud API token.
+	CredentialV2KindSentinelone                 CredentialV2Kind = "SENTINELONE"                    // SentinelOne API token.
+	CredentialV2KindGenericHttp                 CredentialV2Kind = "GENERIC_HTTP"                   // Generic HTTP API credential: a single token or username/password presented by one of four standard schemes (bearer, header, query, basic). The catch-all for providers without a dedicated kind, used by workflow plugins.
+	CredentialV2KindWebhookSigning              CredentialV2Kind = "WEBHOOK_SIGNING"                // Shared secret used to VERIFY an inbound webhook. The only kind that points inward: nothing authenticates outbound with it, it is never dispatched to a scan job, and its health is structural rather than a probe — the counterparty holding the other copy is a third party nothing here can ask.
+	CredentialV2KindWebhookDelivery             CredentialV2Kind = "WEBHOOK_DELIVERY"               // The webhook ticketing integration's delivery authentication: the Standard Webhooks signing secret, the static auth header, or both, bound to the receiver's origin. One credential for both mechanisms. Health is structural: the counterparty is the customer's own receiver.
+	CredentialV2KindPostgresPassword            CredentialV2Kind = "POSTGRES_PASSWORD"              // A PostgreSQL user and password, and the server they are valid on, for the PostgreSQL export.
+	CredentialV2KindOpsi                        CredentialV2Kind = "OPSI"                           // An opsi service account, and the config server it is valid on, for the opsi fleet-scan integration.
+	CredentialV2KindSlackWebhook                CredentialV2Kind = "SLACK_WEBHOOK"                  // A Slack incoming-webhook URL. Anyone with the URL can post to its channel. The workspace and webhook ids are read from the URL by the server.
+	CredentialV2KindTeamsWebhook                CredentialV2Kind = "TEAMS_WEBHOOK"                  // A Microsoft Teams Workflows (Power Automate) webhook URL. Anyone with the URL can run the flow. The host and flow id are read from the URL by the server.
+	CredentialV2KindTelegramBotToken            CredentialV2Kind = "TELEGRAM_BOT_TOKEN"             // A Telegram Bot API token. Anyone with the token controls the bot. The bot id is read from the token by the server.
+	CredentialV2KindAction1                     CredentialV2Kind = "ACTION1"                        // An Action1 API client id and secret, for the Action1 fleet-scan integration. The region is the integration's, not the credential's.
+	CredentialV2KindSupabaseAccessToken         CredentialV2Kind = "SUPABASE_ACCESS_TOKEN"          // Supabase Management API access token: a personal access token or an OAuth access token. For the Supabase scan integration.
+	CredentialV2KindSupabaseOauth               CredentialV2Kind = "SUPABASE_OAUTH"                 // A Supabase connection made through the Mondoo Supabase OAuth app: the read-only grant for one organization. Created by the server when the customer connects Supabase; it cannot be created or rotated from a form. Reconnect the integration to renew it.
+	CredentialV2KindOpenaiAdminApiKey           CredentialV2Kind = "OPENAI_ADMIN_API_KEY"           // OpenAI admin API key (sk-admin-...). Reads the organization's users, projects, keys and limits, for the OpenAI scan integration. Not a project key.
+	CredentialV2KindAnthropicAdminApiKey        CredentialV2Kind = "ANTHROPIC_ADMIN_API_KEY"        // Anthropic admin API key (sk-ant-admin...). Reads the organization's users, workspaces, keys and limits, for the Anthropic scan integration. Not the Claude API key that ANTHROPIC holds.
+	CredentialV2KindNeonApiKey                  CredentialV2Kind = "NEON_API_KEY"                   // Neon API key: a personal, organization or project-scoped key. For the Neon scan integration.
+	CredentialV2KindTfeApiToken                 CredentialV2Kind = "TFE_API_TOKEN"                  // HCP Terraform or Terraform Enterprise API token: a user, team or organization token, with the host it was issued on. For the HCP Terraform scan integration.
+	CredentialV2KindGodaddyApiKey               CredentialV2Kind = "GODADDY_API_KEY"                // GoDaddy API key and secret, for production or the OTE test environment. For the GoDaddy scan integration.
+	CredentialV2KindBuildkiteApiToken           CredentialV2Kind = "BUILDKITE_API_TOKEN"            // Buildkite API access token. For the Buildkite scan integration.
+	CredentialV2KindWorkosApiKey                CredentialV2Kind = "WORKOS_API_KEY"                 // WorkOS secret API key (sk_...) of one environment. For the WorkOS scan integration.
+	CredentialV2KindSentryAuthToken             CredentialV2Kind = "SENTRY_AUTH_TOKEN"              // Sentry auth token, with the server it was issued on. For the Sentry scan integration.
+	CredentialV2KindPagerdutyApiKey             CredentialV2Kind = "PAGERDUTY_API_KEY"              // PagerDuty REST API key, with the service region of its account. For the PagerDuty scan integration.
+	CredentialV2KindLaunchdarklyAccessToken     CredentialV2Kind = "LAUNCHDARKLY_ACCESS_TOKEN"      // LaunchDarkly API access token, with the instance it was issued on. For the LaunchDarkly scan integration.
+	CredentialV2KindEnv0ApiKey                  CredentialV2Kind = "ENV0_API_KEY"                   // env0 organization API key: its id and secret. For the env0 scan integration.
+	CredentialV2KindHerokuApiKey                CredentialV2Kind = "HEROKU_API_KEY"                 // Heroku API key. For the Heroku scan integration.
+	CredentialV2KindFlyioApiToken               CredentialV2Kind = "FLYIO_API_TOKEN"                // Fly.io access token. For the Fly.io scan integration.
+	CredentialV2KindPlanetscaleServiceToken     CredentialV2Kind = "PLANETSCALE_SERVICE_TOKEN"      // PlanetScale service token: its id and the token. For the PlanetScale scan integration.
+	CredentialV2KindTwilioApiKey                CredentialV2Kind = "TWILIO_API_KEY"                 // Twilio API key: the account SID, the key SID and the secret. For the Twilio scan integration.
+	CredentialV2KindDuoAdminApiKey              CredentialV2Kind = "DUO_ADMIN_API_KEY"              // Duo Admin API keys: the API hostname, the integration key and the secret key. For the Cisco Duo scan integration.
+	CredentialV2KindNewrelicApiKey              CredentialV2Kind = "NEWRELIC_API_KEY"               // New Relic user API key and the data region it belongs to. For the New Relic scan integration.
+	CredentialV2KindDockercloudAccessToken      CredentialV2Kind = "DOCKERCLOUD_ACCESS_TOKEN"       // Docker access token and the Docker ID or organization it was issued to. For the Docker scan integration.
+	CredentialV2KindOnepasswordOauthClient      CredentialV2Kind = "ONEPASSWORD_OAUTH_CLIENT"       // 1Password OAuth application for the Users and Events APIs, its region and account. For the 1Password scan integration.
+	CredentialV2KindAivenApiToken               CredentialV2Kind = "AIVEN_API_TOKEN"                // Aiven API token. For the Aiven scan integration.
+	CredentialV2KindLinodeApiToken              CredentialV2Kind = "LINODE_API_TOKEN"               // Linode personal access token. For the Linode scan integration.
+	CredentialV2KindScalewayApiKey              CredentialV2Kind = "SCALEWAY_API_KEY"               // Scaleway API key, its access key and secret key. For the Scaleway scan integration.
+	CredentialV2KindOvhcloudOauthClient         CredentialV2Kind = "OVHCLOUD_OAUTH_CLIENT"          // OVHcloud service account (OAuth2 client credentials) and its API region. For the OVHcloud scan integration.
+	CredentialV2KindExoscaleApiKey              CredentialV2Kind = "EXOSCALE_API_KEY"               // Exoscale API key and secret. For the Exoscale scan integration.
+	CredentialV2KindIbmApiKey                   CredentialV2Kind = "IBM_API_KEY"                    // IBM Cloud API key. For the IBM Cloud scan integration.
+	CredentialV2KindNetlifyAccessToken          CredentialV2Kind = "NETLIFY_ACCESS_TOKEN"           // Netlify personal access token. For the Netlify scan integration.
+	CredentialV2KindClickhousecloudApiKey       CredentialV2Kind = "CLICKHOUSECLOUD_API_KEY"        // ClickHouse Cloud API key and the organization it belongs to. For the ClickHouse Cloud scan integration.
+	CredentialV2KindCodesphereApiToken          CredentialV2Kind = "CODESPHERE_API_TOKEN"           // Codesphere API token. For the Codesphere scan integration.
+	CredentialV2KindFastlyApiToken              CredentialV2Kind = "FASTLY_API_TOKEN"               // Fastly API token. For the Fastly scan integration.
+	CredentialV2KindNotionIntegrationToken      CredentialV2Kind = "NOTION_INTEGRATION_TOKEN"       // Notion internal integration token. For the Notion scan integration.
+	CredentialV2KindDatadogAccessToken          CredentialV2Kind = "DATADOG_ACCESS_TOKEN"           // Datadog personal or service access token, with the site of its organization. For the Datadog scan integration.
+	CredentialV2KindGrafanaServiceAccountToken  CredentialV2Kind = "GRAFANA_SERVICE_ACCOUNT_TOKEN"  // Grafana service account token and the Grafana instance that issued it. For the Grafana scan integration.
+	CredentialV2KindTogetherApiKey              CredentialV2Kind = "TOGETHER_API_KEY"               // Together AI project API key. For the Together AI scan integration.
+	CredentialV2KindHuggingfaceAccessToken      CredentialV2Kind = "HUGGINGFACE_ACCESS_TOKEN"       // Hugging Face user access token. For the Hugging Face scan integration.
+	CredentialV2KindInwxAccountPassword         CredentialV2Kind = "INWX_ACCOUNT_PASSWORD"          // INWX account username and password. For the INWX scan integration.
+	CredentialV2KindAuth0M2mClient              CredentialV2Kind = "AUTH0_M2M_CLIENT"               // Auth0 machine-to-machine application and its tenant domain. For the Auth0 scan integration.
+	CredentialV2KindBitwardenOrganizationApiKey CredentialV2Kind = "BITWARDEN_ORGANIZATION_API_KEY" // Bitwarden organization API key. For the Bitwarden scan integration.
+	CredentialV2KindJumpcloudApiKey             CredentialV2Kind = "JUMPCLOUD_API_KEY"              // JumpCloud administrator API key. For the JumpCloud scan integration.
+	CredentialV2KindZoomServerToServerOauth     CredentialV2Kind = "ZOOM_SERVER_TO_SERVER_OAUTH"    // Zoom Server-to-Server OAuth app and its account. For the Zoom scan integration.
+	CredentialV2KindDopplerApiToken             CredentialV2Kind = "DOPPLER_API_TOKEN"              // Doppler service account or personal API token. For the Doppler scan integration.
+	CredentialV2KindHcpServicePrincipal         CredentialV2Kind = "HCP_SERVICE_PRINCIPAL"          // HashiCorp Cloud Platform service principal key. For the HCP scan integration.
+	CredentialV2KindAkeylessApiKey              CredentialV2Kind = "AKEYLESS_API_KEY"               // Akeyless API key auth method: access ID and access key. For the Akeyless scan integration.
+	CredentialV2KindArtifactoryAccessToken      CredentialV2Kind = "ARTIFACTORY_ACCESS_TOKEN"       // JFrog Platform access token and its jfrog.io instance. For the Artifactory scan integration.
+	CredentialV2KindMistralApiKey               CredentialV2Kind = "MISTRAL_API_KEY"                // Mistral AI workspace API key. For the Mistral AI scan integration.
+	CredentialV2KindAlicloudAccessKey           CredentialV2Kind = "ALICLOUD_ACCESS_KEY"            // Alibaba Cloud RAM user AccessKey, its AccessKey ID and secret. For the Alibaba Cloud scan integration.
+	CredentialV2KindTencentcloudApiKey          CredentialV2Kind = "TENCENTCLOUD_API_KEY"           // Tencent Cloud CAM API key, its SecretId and SecretKey. For the Tencent Cloud scan integration.
+	CredentialV2KindDropboxApp                  CredentialV2Kind = "DROPBOX_APP"                    // Grant to the customer's own Dropbox app: the app key, a refresh token and the app secret. For the Dropbox scan integration.
+	CredentialV2KindDropboxOauth                CredentialV2Kind = "DROPBOX_OAUTH"                  // Grant to the Mondoo Dropbox app, a read-only grant for one Dropbox team. Created by the server when the customer connects Dropbox through the Mondoo app; it cannot be created or rotated from a form. Reconnect the integration to renew it.
+	CredentialV2KindZendeskOauth                CredentialV2Kind = "ZENDESK_OAUTH"                  // A Zendesk connection made through the Mondoo Zendesk OAuth client: the grant a Zendesk user gave for one account, for Zendesk ticketing or the Zendesk scan. Created by the server when the customer connects Zendesk; it cannot be created or rotated from a form. Reconnect the integration to renew it. Replaces Zendesk API tokens, which Zendesk ends on 2027-04-30.
+	CredentialV2KindHerokuOauth                 CredentialV2Kind = "HEROKU_OAUTH"                   // A Heroku connection made through the Mondoo Heroku OAuth app: the grant a Heroku user gave for their account, for the Heroku scan. Created by the server when the customer connects Heroku; it cannot be created or rotated from a form. Reconnect the integration to renew it.
 )
 
 // CredentialV2OrderField represents field to order typed credentials by.
@@ -1504,94 +1543,111 @@ type CredentialV2SecretField string
 
 // The arm of `CredentialV2SecretInput` a kind's collected values are nested under. Deliberately a closed enum rather than a String. It is the set of kinds that can be *written*, where `CredentialV2Kind` is the set that can be *read* and therefore has to carry UNKNOWN. Keeping them separate lets a client's kind-to-input-field map be total by construction — no impossible UNKNOWN branch, and no cast to build the input object.
 const (
-	CredentialV2SecretFieldGithubPat                CredentialV2SecretField = "GITHUB_PAT"
-	CredentialV2SecretFieldGithubApp                CredentialV2SecretField = "GITHUB_APP"
-	CredentialV2SecretFieldSlack                    CredentialV2SecretField = "SLACK"
-	CredentialV2SecretFieldAws                      CredentialV2SecretField = "AWS"
-	CredentialV2SecretFieldCrowdstrike              CredentialV2SecretField = "CROWDSTRIKE"
-	CredentialV2SecretFieldAnthropic                CredentialV2SecretField = "ANTHROPIC"
-	CredentialV2SecretFieldSpritesToken             CredentialV2SecretField = "SPRITES_TOKEN"
-	CredentialV2SecretFieldSpritesFlyMacaroon       CredentialV2SecretField = "SPRITES_FLY_MACAROON"
-	CredentialV2SecretFieldShodanApiKey             CredentialV2SecretField = "SHODAN_API_KEY"
-	CredentialV2SecretFieldCloudflareApiToken       CredentialV2SecretField = "CLOUDFLARE_API_TOKEN"
-	CredentialV2SecretFieldHetznerApiToken          CredentialV2SecretField = "HETZNER_API_TOKEN"
-	CredentialV2SecretFieldDigitaloceanApiToken     CredentialV2SecretField = "DIGITALOCEAN_API_TOKEN"
-	CredentialV2SecretFieldVercelApiToken           CredentialV2SecretField = "VERCEL_API_TOKEN"
-	CredentialV2SecretFieldOktaApiToken             CredentialV2SecretField = "OKTA_API_TOKEN"
-	CredentialV2SecretFieldAtlassianAdminApiToken   CredentialV2SecretField = "ATLASSIAN_ADMIN_API_TOKEN"
-	CredentialV2SecretFieldGitlabToken              CredentialV2SecretField = "GITLAB_TOKEN"
-	CredentialV2SecretFieldEntraClientSecret        CredentialV2SecretField = "ENTRA_CLIENT_SECRET"
-	CredentialV2SecretFieldEntraCertificate         CredentialV2SecretField = "ENTRA_CERTIFICATE"
-	CredentialV2SecretFieldGcpServiceAccount        CredentialV2SecretField = "GCP_SERVICE_ACCOUNT"
-	CredentialV2SecretFieldNextdnsApiKey            CredentialV2SecretField = "NEXTDNS_API_KEY"
-	CredentialV2SecretFieldTailscaleApiKey          CredentialV2SecretField = "TAILSCALE_API_KEY"
-	CredentialV2SecretFieldTailscaleOauthClient     CredentialV2SecretField = "TAILSCALE_OAUTH_CLIENT"
-	CredentialV2SecretFieldStackitServiceAccountKey CredentialV2SecretField = "STACKIT_SERVICE_ACCOUNT_KEY"
-	CredentialV2SecretFieldMongodbAtlas             CredentialV2SecretField = "MONGODB_ATLAS"
-	CredentialV2SecretFieldDatabricksOauth          CredentialV2SecretField = "DATABRICKS_OAUTH"
-	CredentialV2SecretFieldOciApiKey                CredentialV2SecretField = "OCI_API_KEY"
-	CredentialV2SecretFieldSnowflakeKeypair         CredentialV2SecretField = "SNOWFLAKE_KEYPAIR"
-	CredentialV2SecretFieldJira                     CredentialV2SecretField = "JIRA"
-	CredentialV2SecretFieldJiraDataCenterBasic      CredentialV2SecretField = "JIRA_DATA_CENTER_BASIC"
-	CredentialV2SecretFieldJiraDataCenterPat        CredentialV2SecretField = "JIRA_DATA_CENTER_PAT"
-	CredentialV2SecretFieldZendesk                  CredentialV2SecretField = "ZENDESK"
-	CredentialV2SecretFieldJamfOauth                CredentialV2SecretField = "JAMF_OAUTH"
-	CredentialV2SecretFieldTenableIo                CredentialV2SecretField = "TENABLE_IO"
-	CredentialV2SecretFieldSnykApiToken             CredentialV2SecretField = "SNYK_API_TOKEN"
-	CredentialV2SecretFieldSonarqubeToken           CredentialV2SecretField = "SONARQUBE_TOKEN"
-	CredentialV2SecretFieldElasticApiKey            CredentialV2SecretField = "ELASTIC_API_KEY"
-	CredentialV2SecretFieldS3AccessKey              CredentialV2SecretField = "S3_ACCESS_KEY"
-	CredentialV2SecretFieldTenableSc                CredentialV2SecretField = "TENABLE_SC"
-	CredentialV2SecretFieldQualys                   CredentialV2SecretField = "QUALYS"
-	CredentialV2SecretFieldSecurityScorecard        CredentialV2SecretField = "SECURITY_SCORECARD"
-	CredentialV2SecretFieldJfrogAccessToken         CredentialV2SecretField = "JFROG_ACCESS_TOKEN"
-	CredentialV2SecretFieldAzureBlobSas             CredentialV2SecretField = "AZURE_BLOB_SAS"
-	CredentialV2SecretFieldSnowflakePassword        CredentialV2SecretField = "SNOWFLAKE_PASSWORD"
-	CredentialV2SecretFieldSnowflakePat             CredentialV2SecretField = "SNOWFLAKE_PAT"
-	CredentialV2SecretFieldSplunkHecToken           CredentialV2SecretField = "SPLUNK_HEC_TOKEN"
-	CredentialV2SecretFieldKandjiApiToken           CredentialV2SecretField = "KANDJI_API_TOKEN"
-	CredentialV2SecretFieldOpenvasCloud             CredentialV2SecretField = "OPENVAS_CLOUD"
-	CredentialV2SecretFieldSentinelone              CredentialV2SecretField = "SENTINELONE"
-	CredentialV2SecretFieldGenericHttp              CredentialV2SecretField = "GENERIC_HTTP"
-	CredentialV2SecretFieldWebhookSigning           CredentialV2SecretField = "WEBHOOK_SIGNING"
-	CredentialV2SecretFieldWebhookDelivery          CredentialV2SecretField = "WEBHOOK_DELIVERY"
-	CredentialV2SecretFieldPostgresPassword         CredentialV2SecretField = "POSTGRES_PASSWORD"
-	CredentialV2SecretFieldOpsi                     CredentialV2SecretField = "OPSI"
-	CredentialV2SecretFieldSlackWebhook             CredentialV2SecretField = "SLACK_WEBHOOK"
-	CredentialV2SecretFieldTeamsWebhook             CredentialV2SecretField = "TEAMS_WEBHOOK"
-	CredentialV2SecretFieldTelegramBotToken         CredentialV2SecretField = "TELEGRAM_BOT_TOKEN"
-	CredentialV2SecretFieldAction1                  CredentialV2SecretField = "ACTION1"
-	CredentialV2SecretFieldSupabaseAccessToken      CredentialV2SecretField = "SUPABASE_ACCESS_TOKEN"
-	CredentialV2SecretFieldOpenaiAdminApiKey        CredentialV2SecretField = "OPENAI_ADMIN_API_KEY"
-	CredentialV2SecretFieldAnthropicAdminApiKey     CredentialV2SecretField = "ANTHROPIC_ADMIN_API_KEY"
-	CredentialV2SecretFieldNeonApiKey               CredentialV2SecretField = "NEON_API_KEY"
-	CredentialV2SecretFieldTfeApiToken              CredentialV2SecretField = "TFE_API_TOKEN"
-	CredentialV2SecretFieldGodaddyApiKey            CredentialV2SecretField = "GODADDY_API_KEY"
-	CredentialV2SecretFieldBuildkiteApiToken        CredentialV2SecretField = "BUILDKITE_API_TOKEN"
-	CredentialV2SecretFieldWorkosApiKey             CredentialV2SecretField = "WORKOS_API_KEY"
-	CredentialV2SecretFieldSentryAuthToken          CredentialV2SecretField = "SENTRY_AUTH_TOKEN"
-	CredentialV2SecretFieldPagerdutyApiKey          CredentialV2SecretField = "PAGERDUTY_API_KEY"
-	CredentialV2SecretFieldLaunchdarklyAccessToken  CredentialV2SecretField = "LAUNCHDARKLY_ACCESS_TOKEN"
-	CredentialV2SecretFieldEnv0ApiKey               CredentialV2SecretField = "ENV0_API_KEY"
-	CredentialV2SecretFieldHerokuApiKey             CredentialV2SecretField = "HEROKU_API_KEY"
-	CredentialV2SecretFieldFlyioApiToken            CredentialV2SecretField = "FLYIO_API_TOKEN"
-	CredentialV2SecretFieldPlanetscaleServiceToken  CredentialV2SecretField = "PLANETSCALE_SERVICE_TOKEN"
-	CredentialV2SecretFieldTwilioApiKey             CredentialV2SecretField = "TWILIO_API_KEY"
-	CredentialV2SecretFieldDuoAdminApiKey           CredentialV2SecretField = "DUO_ADMIN_API_KEY"
-	CredentialV2SecretFieldNewrelicApiKey           CredentialV2SecretField = "NEWRELIC_API_KEY"
-	CredentialV2SecretFieldDockercloudAccessToken   CredentialV2SecretField = "DOCKERCLOUD_ACCESS_TOKEN"
-	CredentialV2SecretFieldOnepasswordOauthClient   CredentialV2SecretField = "ONEPASSWORD_OAUTH_CLIENT"
-	CredentialV2SecretFieldAivenApiToken            CredentialV2SecretField = "AIVEN_API_TOKEN"
-	CredentialV2SecretFieldLinodeApiToken           CredentialV2SecretField = "LINODE_API_TOKEN"
-	CredentialV2SecretFieldScalewayApiKey           CredentialV2SecretField = "SCALEWAY_API_KEY"
-	CredentialV2SecretFieldOvhcloudOauthClient      CredentialV2SecretField = "OVHCLOUD_OAUTH_CLIENT"
-	CredentialV2SecretFieldExoscaleApiKey           CredentialV2SecretField = "EXOSCALE_API_KEY"
-	CredentialV2SecretFieldIbmApiKey                CredentialV2SecretField = "IBM_API_KEY"
-	CredentialV2SecretFieldNetlifyAccessToken       CredentialV2SecretField = "NETLIFY_ACCESS_TOKEN"
-	CredentialV2SecretFieldClickhousecloudApiKey    CredentialV2SecretField = "CLICKHOUSECLOUD_API_KEY"
-	CredentialV2SecretFieldCodesphereApiToken       CredentialV2SecretField = "CODESPHERE_API_TOKEN"
-	CredentialV2SecretFieldFastlyApiToken           CredentialV2SecretField = "FASTLY_API_TOKEN"
-	CredentialV2SecretFieldNotionIntegrationToken   CredentialV2SecretField = "NOTION_INTEGRATION_TOKEN"
+	CredentialV2SecretFieldGithubPat                   CredentialV2SecretField = "GITHUB_PAT"
+	CredentialV2SecretFieldGithubApp                   CredentialV2SecretField = "GITHUB_APP"
+	CredentialV2SecretFieldSlack                       CredentialV2SecretField = "SLACK"
+	CredentialV2SecretFieldAws                         CredentialV2SecretField = "AWS"
+	CredentialV2SecretFieldCrowdstrike                 CredentialV2SecretField = "CROWDSTRIKE"
+	CredentialV2SecretFieldAnthropic                   CredentialV2SecretField = "ANTHROPIC"
+	CredentialV2SecretFieldSpritesToken                CredentialV2SecretField = "SPRITES_TOKEN"
+	CredentialV2SecretFieldSpritesFlyMacaroon          CredentialV2SecretField = "SPRITES_FLY_MACAROON"
+	CredentialV2SecretFieldShodanApiKey                CredentialV2SecretField = "SHODAN_API_KEY"
+	CredentialV2SecretFieldCloudflareApiToken          CredentialV2SecretField = "CLOUDFLARE_API_TOKEN"
+	CredentialV2SecretFieldHetznerApiToken             CredentialV2SecretField = "HETZNER_API_TOKEN"
+	CredentialV2SecretFieldDigitaloceanApiToken        CredentialV2SecretField = "DIGITALOCEAN_API_TOKEN"
+	CredentialV2SecretFieldVercelApiToken              CredentialV2SecretField = "VERCEL_API_TOKEN"
+	CredentialV2SecretFieldOktaApiToken                CredentialV2SecretField = "OKTA_API_TOKEN"
+	CredentialV2SecretFieldAtlassianAdminApiToken      CredentialV2SecretField = "ATLASSIAN_ADMIN_API_TOKEN"
+	CredentialV2SecretFieldGitlabToken                 CredentialV2SecretField = "GITLAB_TOKEN"
+	CredentialV2SecretFieldEntraClientSecret           CredentialV2SecretField = "ENTRA_CLIENT_SECRET"
+	CredentialV2SecretFieldEntraCertificate            CredentialV2SecretField = "ENTRA_CERTIFICATE"
+	CredentialV2SecretFieldGcpServiceAccount           CredentialV2SecretField = "GCP_SERVICE_ACCOUNT"
+	CredentialV2SecretFieldNextdnsApiKey               CredentialV2SecretField = "NEXTDNS_API_KEY"
+	CredentialV2SecretFieldTailscaleApiKey             CredentialV2SecretField = "TAILSCALE_API_KEY"
+	CredentialV2SecretFieldTailscaleOauthClient        CredentialV2SecretField = "TAILSCALE_OAUTH_CLIENT"
+	CredentialV2SecretFieldStackitServiceAccountKey    CredentialV2SecretField = "STACKIT_SERVICE_ACCOUNT_KEY"
+	CredentialV2SecretFieldMongodbAtlas                CredentialV2SecretField = "MONGODB_ATLAS"
+	CredentialV2SecretFieldDatabricksOauth             CredentialV2SecretField = "DATABRICKS_OAUTH"
+	CredentialV2SecretFieldOciApiKey                   CredentialV2SecretField = "OCI_API_KEY"
+	CredentialV2SecretFieldSnowflakeKeypair            CredentialV2SecretField = "SNOWFLAKE_KEYPAIR"
+	CredentialV2SecretFieldJira                        CredentialV2SecretField = "JIRA"
+	CredentialV2SecretFieldJiraDataCenterBasic         CredentialV2SecretField = "JIRA_DATA_CENTER_BASIC"
+	CredentialV2SecretFieldJiraDataCenterPat           CredentialV2SecretField = "JIRA_DATA_CENTER_PAT"
+	CredentialV2SecretFieldZendesk                     CredentialV2SecretField = "ZENDESK"
+	CredentialV2SecretFieldJamfOauth                   CredentialV2SecretField = "JAMF_OAUTH"
+	CredentialV2SecretFieldTenableIo                   CredentialV2SecretField = "TENABLE_IO"
+	CredentialV2SecretFieldSnykApiToken                CredentialV2SecretField = "SNYK_API_TOKEN"
+	CredentialV2SecretFieldSonarqubeToken              CredentialV2SecretField = "SONARQUBE_TOKEN"
+	CredentialV2SecretFieldElasticApiKey               CredentialV2SecretField = "ELASTIC_API_KEY"
+	CredentialV2SecretFieldS3AccessKey                 CredentialV2SecretField = "S3_ACCESS_KEY"
+	CredentialV2SecretFieldTenableSc                   CredentialV2SecretField = "TENABLE_SC"
+	CredentialV2SecretFieldQualys                      CredentialV2SecretField = "QUALYS"
+	CredentialV2SecretFieldSecurityScorecard           CredentialV2SecretField = "SECURITY_SCORECARD"
+	CredentialV2SecretFieldJfrogAccessToken            CredentialV2SecretField = "JFROG_ACCESS_TOKEN"
+	CredentialV2SecretFieldAzureBlobSas                CredentialV2SecretField = "AZURE_BLOB_SAS"
+	CredentialV2SecretFieldSnowflakePassword           CredentialV2SecretField = "SNOWFLAKE_PASSWORD"
+	CredentialV2SecretFieldSnowflakePat                CredentialV2SecretField = "SNOWFLAKE_PAT"
+	CredentialV2SecretFieldSplunkHecToken              CredentialV2SecretField = "SPLUNK_HEC_TOKEN"
+	CredentialV2SecretFieldKandjiApiToken              CredentialV2SecretField = "KANDJI_API_TOKEN"
+	CredentialV2SecretFieldOpenvasCloud                CredentialV2SecretField = "OPENVAS_CLOUD"
+	CredentialV2SecretFieldSentinelone                 CredentialV2SecretField = "SENTINELONE"
+	CredentialV2SecretFieldGenericHttp                 CredentialV2SecretField = "GENERIC_HTTP"
+	CredentialV2SecretFieldWebhookSigning              CredentialV2SecretField = "WEBHOOK_SIGNING"
+	CredentialV2SecretFieldWebhookDelivery             CredentialV2SecretField = "WEBHOOK_DELIVERY"
+	CredentialV2SecretFieldPostgresPassword            CredentialV2SecretField = "POSTGRES_PASSWORD"
+	CredentialV2SecretFieldOpsi                        CredentialV2SecretField = "OPSI"
+	CredentialV2SecretFieldSlackWebhook                CredentialV2SecretField = "SLACK_WEBHOOK"
+	CredentialV2SecretFieldTeamsWebhook                CredentialV2SecretField = "TEAMS_WEBHOOK"
+	CredentialV2SecretFieldTelegramBotToken            CredentialV2SecretField = "TELEGRAM_BOT_TOKEN"
+	CredentialV2SecretFieldAction1                     CredentialV2SecretField = "ACTION1"
+	CredentialV2SecretFieldSupabaseAccessToken         CredentialV2SecretField = "SUPABASE_ACCESS_TOKEN"
+	CredentialV2SecretFieldOpenaiAdminApiKey           CredentialV2SecretField = "OPENAI_ADMIN_API_KEY"
+	CredentialV2SecretFieldAnthropicAdminApiKey        CredentialV2SecretField = "ANTHROPIC_ADMIN_API_KEY"
+	CredentialV2SecretFieldNeonApiKey                  CredentialV2SecretField = "NEON_API_KEY"
+	CredentialV2SecretFieldTfeApiToken                 CredentialV2SecretField = "TFE_API_TOKEN"
+	CredentialV2SecretFieldGodaddyApiKey               CredentialV2SecretField = "GODADDY_API_KEY"
+	CredentialV2SecretFieldBuildkiteApiToken           CredentialV2SecretField = "BUILDKITE_API_TOKEN"
+	CredentialV2SecretFieldWorkosApiKey                CredentialV2SecretField = "WORKOS_API_KEY"
+	CredentialV2SecretFieldSentryAuthToken             CredentialV2SecretField = "SENTRY_AUTH_TOKEN"
+	CredentialV2SecretFieldPagerdutyApiKey             CredentialV2SecretField = "PAGERDUTY_API_KEY"
+	CredentialV2SecretFieldLaunchdarklyAccessToken     CredentialV2SecretField = "LAUNCHDARKLY_ACCESS_TOKEN"
+	CredentialV2SecretFieldEnv0ApiKey                  CredentialV2SecretField = "ENV0_API_KEY"
+	CredentialV2SecretFieldHerokuApiKey                CredentialV2SecretField = "HEROKU_API_KEY"
+	CredentialV2SecretFieldFlyioApiToken               CredentialV2SecretField = "FLYIO_API_TOKEN"
+	CredentialV2SecretFieldPlanetscaleServiceToken     CredentialV2SecretField = "PLANETSCALE_SERVICE_TOKEN"
+	CredentialV2SecretFieldTwilioApiKey                CredentialV2SecretField = "TWILIO_API_KEY"
+	CredentialV2SecretFieldDuoAdminApiKey              CredentialV2SecretField = "DUO_ADMIN_API_KEY"
+	CredentialV2SecretFieldNewrelicApiKey              CredentialV2SecretField = "NEWRELIC_API_KEY"
+	CredentialV2SecretFieldDockercloudAccessToken      CredentialV2SecretField = "DOCKERCLOUD_ACCESS_TOKEN"
+	CredentialV2SecretFieldOnepasswordOauthClient      CredentialV2SecretField = "ONEPASSWORD_OAUTH_CLIENT"
+	CredentialV2SecretFieldAivenApiToken               CredentialV2SecretField = "AIVEN_API_TOKEN"
+	CredentialV2SecretFieldLinodeApiToken              CredentialV2SecretField = "LINODE_API_TOKEN"
+	CredentialV2SecretFieldScalewayApiKey              CredentialV2SecretField = "SCALEWAY_API_KEY"
+	CredentialV2SecretFieldOvhcloudOauthClient         CredentialV2SecretField = "OVHCLOUD_OAUTH_CLIENT"
+	CredentialV2SecretFieldExoscaleApiKey              CredentialV2SecretField = "EXOSCALE_API_KEY"
+	CredentialV2SecretFieldIbmApiKey                   CredentialV2SecretField = "IBM_API_KEY"
+	CredentialV2SecretFieldNetlifyAccessToken          CredentialV2SecretField = "NETLIFY_ACCESS_TOKEN"
+	CredentialV2SecretFieldClickhousecloudApiKey       CredentialV2SecretField = "CLICKHOUSECLOUD_API_KEY"
+	CredentialV2SecretFieldCodesphereApiToken          CredentialV2SecretField = "CODESPHERE_API_TOKEN"
+	CredentialV2SecretFieldFastlyApiToken              CredentialV2SecretField = "FASTLY_API_TOKEN"
+	CredentialV2SecretFieldNotionIntegrationToken      CredentialV2SecretField = "NOTION_INTEGRATION_TOKEN"
+	CredentialV2SecretFieldDatadogAccessToken          CredentialV2SecretField = "DATADOG_ACCESS_TOKEN"
+	CredentialV2SecretFieldGrafanaServiceAccountToken  CredentialV2SecretField = "GRAFANA_SERVICE_ACCOUNT_TOKEN"
+	CredentialV2SecretFieldTogetherApiKey              CredentialV2SecretField = "TOGETHER_API_KEY"
+	CredentialV2SecretFieldHuggingfaceAccessToken      CredentialV2SecretField = "HUGGINGFACE_ACCESS_TOKEN"
+	CredentialV2SecretFieldInwxAccountPassword         CredentialV2SecretField = "INWX_ACCOUNT_PASSWORD"
+	CredentialV2SecretFieldAuth0M2mClient              CredentialV2SecretField = "AUTH0_M2M_CLIENT"
+	CredentialV2SecretFieldBitwardenOrganizationApiKey CredentialV2SecretField = "BITWARDEN_ORGANIZATION_API_KEY"
+	CredentialV2SecretFieldJumpcloudApiKey             CredentialV2SecretField = "JUMPCLOUD_API_KEY"
+	CredentialV2SecretFieldZoomServerToServerOauth     CredentialV2SecretField = "ZOOM_SERVER_TO_SERVER_OAUTH"
+	CredentialV2SecretFieldDopplerApiToken             CredentialV2SecretField = "DOPPLER_API_TOKEN"
+	CredentialV2SecretFieldHcpServicePrincipal         CredentialV2SecretField = "HCP_SERVICE_PRINCIPAL"
+	CredentialV2SecretFieldAkeylessApiKey              CredentialV2SecretField = "AKEYLESS_API_KEY"
+	CredentialV2SecretFieldArtifactoryAccessToken      CredentialV2SecretField = "ARTIFACTORY_ACCESS_TOKEN"
+	CredentialV2SecretFieldMistralApiKey               CredentialV2SecretField = "MISTRAL_API_KEY"
+	CredentialV2SecretFieldAlicloudAccessKey           CredentialV2SecretField = "ALICLOUD_ACCESS_KEY"
+	CredentialV2SecretFieldTencentcloudApiKey          CredentialV2SecretField = "TENCENTCLOUD_API_KEY"
+	CredentialV2SecretFieldDropboxApp                  CredentialV2SecretField = "DROPBOX_APP"
 )
 
 // CrowdstrikeFalconFindingType represents kinds of CrowdStrike Falcon findings an integration imports.
@@ -7164,6 +7220,7 @@ const (
 	ICON_IDSNokuDevelopment                         ICON_IDS = "NOKU_DEVELOPMENT"
 	ICON_IDSNomachine                               ICON_IDS = "NOMACHINE"
 	ICON_IDSNomacs                                  ICON_IDS = "NOMACS"
+	ICON_IDSNomad                                   ICON_IDS = "NOMAD"
 	ICON_IDSNomic                                   ICON_IDS = "NOMIC"
 	ICON_IDSNonpolynomial                           ICON_IDS = "NONPOLYNOMIAL"
 	ICON_IDSNonstrict                               ICON_IDS = "NONSTRICT"
@@ -10622,6 +10679,25 @@ const (
 	IntegrationTypeCodesphere                IntegrationType = "CODESPHERE"
 	IntegrationTypeFastly                    IntegrationType = "FASTLY"
 	IntegrationTypeNotion                    IntegrationType = "NOTION"
+	IntegrationTypeDatadog                   IntegrationType = "DATADOG"
+	IntegrationTypeGrafana                   IntegrationType = "GRAFANA"
+	IntegrationTypeTogether                  IntegrationType = "TOGETHER"
+	IntegrationTypeHuggingface               IntegrationType = "HUGGINGFACE"
+	IntegrationTypeInwx                      IntegrationType = "INWX"
+	IntegrationTypeAuth0                     IntegrationType = "AUTH0"
+	IntegrationTypeBitwarden                 IntegrationType = "BITWARDEN"
+	IntegrationTypeJumpcloud                 IntegrationType = "JUMPCLOUD"
+	IntegrationTypeZoom                      IntegrationType = "ZOOM"
+	IntegrationTypeDoppler                   IntegrationType = "DOPPLER"
+	IntegrationTypeHcp                       IntegrationType = "HCP"
+	IntegrationTypeAkeyless                  IntegrationType = "AKEYLESS"
+	IntegrationTypeArtifactory               IntegrationType = "ARTIFACTORY"
+	IntegrationTypeMistral                   IntegrationType = "MISTRAL"
+	IntegrationTypeAlicloud                  IntegrationType = "ALICLOUD"
+	IntegrationTypeTencentcloud              IntegrationType = "TENCENTCLOUD"
+	IntegrationTypeDropbox                   IntegrationType = "DROPBOX"
+	IntegrationTypeJamfScan                  IntegrationType = "JAMF_SCAN"
+	IntegrationTypeElasticsearch             IntegrationType = "ELASTICSEARCH"
 )
 
 // InterconnectionEdgeType represents edge type in the asset interconnection graph.
@@ -10992,9 +11068,10 @@ type MvdRelationshipType string
 
 // How one vulnerability record relates to another.
 const (
-	MvdRelationshipTypeAlias    MvdRelationshipType = "ALIAS"    // Same vulnerability under a different identifier.
-	MvdRelationshipTypeRelated  MvdRelationshipType = "RELATED"  // Related but distinct.
-	MvdRelationshipTypeUpstream MvdRelationshipType = "UPSTREAM" // The upstream record this one derives from.
+	MvdRelationshipTypeAlias      MvdRelationshipType = "ALIAS"      // Same vulnerability under a different identifier.
+	MvdRelationshipTypeRelated    MvdRelationshipType = "RELATED"    // Related but distinct.
+	MvdRelationshipTypeUpstream   MvdRelationshipType = "UPSTREAM"   // The upstream record this one derives from.
+	MvdRelationshipTypeDownstream MvdRelationshipType = "DOWNSTREAM" // A record that derives from this one: it names this record as its upstream, e.g. a KB update that fixes this CVE.
 )
 
 // MvdSeverityLevel represents banded severity level.
@@ -11230,6 +11307,16 @@ const (
 	PackagesOrderFieldScore       PackagesOrderField = "SCORE"
 	PackagesOrderFieldFirstFound  PackagesOrderField = "FIRST_FOUND"
 	PackagesOrderFieldRiskFactors PackagesOrderField = "RISK_FACTORS"
+)
+
+// PaymentMethod represents how an organization pays for its plan.
+type PaymentMethod string
+
+// How an organization pays for its plan.
+const (
+	PaymentMethodNone    PaymentMethod = "NONE"    // The organization pays nothing.
+	PaymentMethodStripe  PaymentMethod = "STRIPE"  // By card, through a Stripe subscription.
+	PaymentMethodInvoice PaymentMethod = "INVOICE" // By invoice, under a contract with Mondoo.
 )
 
 // PlanActionKind represents what a plan does to one target. RFC-233 lets a plan pick among remediating a finding, mitigating it, and accepting it with an exception. Remediation and exception are built; mitigation is additive, and naming the axis now is what keeps it additive.
@@ -12124,6 +12211,15 @@ const (
 	PolicyReportSummaryOrderFieldScore     PolicyReportSummaryOrderField = "SCORE"
 )
 
+// PriceUnit represents what the cost of a price is for.
+type PriceUnit string
+
+// What the cost of a price is for.
+const (
+	PriceUnitFlat  PriceUnit = "FLAT"  // The whole product, whose quantity is 1.
+	PriceUnitAsset PriceUnit = "ASSET" // One active asset. The quantity is the number of assets.
+)
+
 // PropertyQueryMutationAction represents property query mutation action.
 type PropertyQueryMutationAction string
 
@@ -12546,6 +12642,15 @@ const (
 	SecurityPipelineWorkflowOrderFieldTitle     SecurityPipelineWorkflowOrderField = "TITLE"
 )
 
+// SellingEntity represents the Mondoo company that sells a contract.
+type SellingEntity string
+
+// The Mondoo company that sells a contract.
+const (
+	SellingEntityMondooInc  SellingEntity = "MONDOO_INC"  // Mondoo, Inc.
+	SellingEntityMondooGmbh SellingEntity = "MONDOO_GMBH" // Mondoo GmbH.
+)
+
 // ServiceAccountOrderField represents field to order service accounts by.
 type ServiceAccountOrderField string
 
@@ -12904,6 +13009,15 @@ const (
 	UpdatedByUnmanaged      UpdatedBy = "UNMANAGED"       // Installed by hand and nothing updates it.
 )
 
+// UsageMeterPeriod represents how far apart the counts of a usage meter are.
+type UsageMeterPeriod string
+
+// How far apart the counts of a usage meter are.
+const (
+	UsageMeterPeriodDay   UsageMeterPeriod = "DAY"
+	UsageMeterPeriodMonth UsageMeterPeriod = "MONTH"
+)
+
 // UserErrorCode represents machine-readable error codes returned in mutation payloads. Extend this enum (never re-use a value) when introducing a new error class — clients switch on it.
 type UserErrorCode string
 
@@ -13222,6 +13336,25 @@ type XgrepRuleSource string
 const (
 	XgrepRuleSourceCustom XgrepRuleSource = "CUSTOM" // A rule the organization authored and owns.
 	XgrepRuleSourceCorpus XgrepRuleSource = "CORPUS" // A rule from the global built-in corpus.
+)
+
+// YaraPackRuleOverrideAction represents what `setYaraPackRuleOverrides` does to the rules it names.
+type YaraPackRuleOverrideAction string
+
+// What `setYaraPackRuleOverrides` does to the rules it names.
+const (
+	YaraPackRuleOverrideActionEnable  YaraPackRuleOverrideAction = "ENABLE"  // Turn the rules on whatever the default policy says.
+	YaraPackRuleOverrideActionDisable YaraPackRuleOverrideAction = "DISABLE" // Turn the rules off whatever the default policy says.
+	YaraPackRuleOverrideActionClear   YaraPackRuleOverrideAction = "CLEAR"   // Remove the overrides, so the default policy decides again.
+)
+
+// YaraRuleDiagnosticSeverity represents the severity of a YARA-X diagnostic.
+type YaraRuleDiagnosticSeverity string
+
+// The severity of a YARA-X diagnostic.
+const (
+	YaraRuleDiagnosticSeverityError   YaraRuleDiagnosticSeverity = "ERROR"   // The engine rejects the rule.
+	YaraRuleDiagnosticSeverityWarning YaraRuleDiagnosticSeverity = "WARNING" // The engine accepts the rule but reports a problem, such as a slow pattern.
 )
 
 // YaraRuleSeverity represents the severity of a YARA rule.
