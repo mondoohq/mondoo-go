@@ -4519,6 +4519,7 @@ const (
 	ICON_IDSEirros                                  ICON_IDS = "EIRROS"
 	ICON_IDSEitSwiss                                ICON_IDS = "EIT_SWISS"
 	ICON_IDSEizo                                    ICON_IDS = "EIZO"
+	ICON_IDSEjbca                                   ICON_IDS = "EJBCA"
 	ICON_IDSEjTechnologies                          ICON_IDS = "EJ_TECHNOLOGIES"
 	ICON_IDSEkahau                                  ICON_IDS = "EKAHAU"
 	ICON_IDSEkey                                    ICON_IDS = "EKEY"
@@ -12947,6 +12948,25 @@ type TenantWriteState string
 const (
 	TenantWriteStateAllowed  TenantWriteState = "ALLOWED"   // Device changes through the integration are allowed.
 	TenantWriteStateReadOnly TenantWriteState = "READ_ONLY" // Device changes through the integration are refused; reads and imports still work.
+)
+
+// ThreatIntelObserved represents how an indicator was seen on an asset.
+type ThreatIntelObserved string
+
+// How an indicator was seen on an asset.
+const (
+	ThreatIntelObservedOwnAddress         ThreatIntelObserved = "OWN_ADDRESS"         // It is an address of the asset itself.
+	ThreatIntelObservedOutboundConnection ThreatIntelObserved = "OUTBOUND_CONNECTION" // The asset connected to it.
+	ThreatIntelObservedInboundConnection  ThreatIntelObserved = "INBOUND_CONNECTION"  // It connected to the asset. This says little about a public server, which listed addresses contact all the time.
+)
+
+// ThreatIntelVerdict represents what an indicator is.
+type ThreatIntelVerdict string
+
+// What an indicator is.
+const (
+	ThreatIntelVerdictSuspicious ThreatIntelVerdict = "SUSPICIOUS" // It may be harmful.
+	ThreatIntelVerdictMalicious  ThreatIntelVerdict = "MALICIOUS"  // It is known to be harmful.
 )
 
 // TicketRefType represents ticket reference type.
