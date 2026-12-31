@@ -244,6 +244,34 @@ const (
 	ActuatorWriteRequestStateRejected ActuatorWriteRequestState = "REJECTED" // Rejected by an org admin. No grant was stored; the space may ask again.
 )
 
+// AdaMemoryKind represents what a memory is about, which decides where it is used.
+type AdaMemoryKind string
+
+// What a memory is about, which decides where it is used.
+const (
+	AdaMemoryKindFact       AdaMemoryKind = "FACT"       // About the organization, and used only there.
+	AdaMemoryKindPreference AdaMemoryKind = "PREFERENCE" // About the person, and used in all their organizations.
+)
+
+// AdaMemoryState represents whether Ada's memory is on for the viewer in a scope.
+type AdaMemoryState string
+
+// Whether Ada's memory is on for the viewer in a scope.
+const (
+	AdaMemoryStateOn                AdaMemoryState = "ON"                  // Memories are saved and used.
+	AdaMemoryStateOffByUser         AdaMemoryState = "OFF_BY_USER"         // The viewer turned it off: the viewer setting ada.memory is "off".
+	AdaMemoryStateOffByOrganization AdaMemoryState = "OFF_BY_ORGANIZATION" // The organization turned it off, or has no AI chat.
+)
+
+// AdaMessageRole represents who wrote a message.
+type AdaMessageRole string
+
+// Who wrote a message.
+const (
+	AdaMessageRoleUser      AdaMessageRole = "USER"      // The user.
+	AdaMessageRoleAssistant AdaMessageRole = "ASSISTANT" // Ada.
+)
+
 // AdoptablePackageManager represents a package manager that could take over an install nobody manages. Not the remediation script `PackageManager`, which names the tools a fix script can call.
 type AdoptablePackageManager string
 
@@ -329,7 +357,7 @@ const (
 	AggregateScoreOrderFieldRiskCategory        AggregateScoreOrderField = "RISK_CATEGORY"          // Risk category bucket (critical > high > medium > low > none), derived from the risk score. Unlike RISK_SCORE, this sorts by the discretized rating bucket, so a secondary order (e.g. ASSET_COUNT via thenBy) breaks ties within a category.
 	AggregateScoreOrderFieldRank                AggregateScoreOrderField = "RANK"                   // Risk rank.
 	AggregateScoreOrderFieldBlastRadius         AggregateScoreOrderField = "BLAST_RADIUS"           // Risk score blast radius.
-	AggregateScoreOrderFieldTitle               AggregateScoreOrderField = "TITLE"                  // Title.
+	AggregateScoreOrderFieldTitle               AggregateScoreOrderField = "TITLE"                  // Title. With an aggregationType filter, the name of the organization, space, or workspace.
 	AggregateScoreOrderFieldFirstDetectedAt     AggregateScoreOrderField = "FIRST_DETECTED_AT"      // First detected.
 	AggregateScoreOrderFieldLastScoreUpdateTime AggregateScoreOrderField = "LAST_SCORE_UPDATE_TIME" // When the finding's score last changed (the `lastScoreUpdateTime` field).
 	AggregateScoreOrderFieldScoreType           AggregateScoreOrderField = "SCORE_TYPE"             // Finding type in a fixed order: vulnerability, advisory, end of life (OS, software, hardware), check, policy, secret, malware, finding, then every other type. Ascending leads with vulnerabilities.
@@ -1280,6 +1308,7 @@ const (
 	ClientIntegrationTypeAkeyless                  ClientIntegrationType = "AKEYLESS"
 	ClientIntegrationTypeArtifactory               ClientIntegrationType = "ARTIFACTORY"
 	ClientIntegrationTypeMistral                   ClientIntegrationType = "MISTRAL"
+	ClientIntegrationTypeHaveIBeenPwned            ClientIntegrationType = "HAVE_I_BEEN_PWNED" // Have I Been Pwned: imports the breaches of an organization's domains.
 	ClientIntegrationTypeAlicloud                  ClientIntegrationType = "ALICLOUD"
 	ClientIntegrationTypeTencentcloud              ClientIntegrationType = "TENCENTCLOUD"
 	ClientIntegrationTypeDropbox                   ClientIntegrationType = "DROPBOX"
@@ -1477,6 +1506,7 @@ const (
 	CredentialV2KindTenableSc                   CredentialV2Kind = "TENABLE_SC"                     // Tenable Security Center API key pair.
 	CredentialV2KindQualys                      CredentialV2Kind = "QUALYS"                         // Qualys account username and password.
 	CredentialV2KindSecurityScorecard           CredentialV2Kind = "SECURITY_SCORECARD"             // SecurityScorecard API token.
+	CredentialV2KindHaveIBeenPwnedApiKey        CredentialV2Kind = "HAVE_I_BEEN_PWNED_API_KEY"      // Have I Been Pwned API key.
 	CredentialV2KindJfrogAccessToken            CredentialV2Kind = "JFROG_ACCESS_TOKEN"             // JFrog access token.
 	CredentialV2KindAzureBlobSas                CredentialV2Kind = "AZURE_BLOB_SAS"                 // Azure Blob Storage container SAS URL.
 	CredentialV2KindSnowflakePassword           CredentialV2Kind = "SNOWFLAKE_PASSWORD"             // Snowflake user and password.
@@ -1672,6 +1702,7 @@ const (
 	CredentialV2SecretFieldAkeylessApiKey              CredentialV2SecretField = "AKEYLESS_API_KEY"
 	CredentialV2SecretFieldArtifactoryAccessToken      CredentialV2SecretField = "ARTIFACTORY_ACCESS_TOKEN"
 	CredentialV2SecretFieldMistralApiKey               CredentialV2SecretField = "MISTRAL_API_KEY"
+	CredentialV2SecretFieldHaveIBeenPwnedApiKey        CredentialV2SecretField = "HAVE_I_BEEN_PWNED_API_KEY" // A Have I Been Pwned API key.
 	CredentialV2SecretFieldAlicloudAccessKey           CredentialV2SecretField = "ALICLOUD_ACCESS_KEY"
 	CredentialV2SecretFieldTencentcloudApiKey          CredentialV2SecretField = "TENCENTCLOUD_API_KEY"
 	CredentialV2SecretFieldDropboxApp                  CredentialV2SecretField = "DROPBOX_APP"
@@ -10742,6 +10773,7 @@ const (
 	IntegrationTypeAkeyless                  IntegrationType = "AKEYLESS"
 	IntegrationTypeArtifactory               IntegrationType = "ARTIFACTORY"
 	IntegrationTypeMistral                   IntegrationType = "MISTRAL"
+	IntegrationTypeHaveIBeenPwned            IntegrationType = "HAVE_I_BEEN_PWNED" // Have I Been Pwned: imports the breaches of an organization's domains.
 	IntegrationTypeAlicloud                  IntegrationType = "ALICLOUD"
 	IntegrationTypeTencentcloud              IntegrationType = "TENCENTCLOUD"
 	IntegrationTypeDropbox                   IntegrationType = "DROPBOX"
@@ -11366,6 +11398,513 @@ const (
 	PaymentMethodNone    PaymentMethod = "NONE"    // The organization pays nothing.
 	PaymentMethodStripe  PaymentMethod = "STRIPE"  // By card, through a Stripe subscription.
 	PaymentMethodInvoice PaymentMethod = "INVOICE" // By invoice, under a contract with Mondoo.
+)
+
+// PenTestActivityKind represents what an activity entry records.
+type PenTestActivityKind string
+
+// What an activity entry records.
+const (
+	PenTestActivityKindOther    PenTestActivityKind = "OTHER"    // Anything else, and kinds this server does not know.
+	PenTestActivityKindPlan     PenTestActivityKind = "PLAN"     // The engine planned the work.
+	PenTestActivityKindAction   PenTestActivityKind = "ACTION"   // An agent called a tool.
+	PenTestActivityKindResult   PenTestActivityKind = "RESULT"   // The result of a tool call or a work item.
+	PenTestActivityKindMessage  PenTestActivityKind = "MESSAGE"  // Text an agent wrote.
+	PenTestActivityKindQuestion PenTestActivityKind = "QUESTION" // A question to a person.
+	PenTestActivityKindAnswer   PenTestActivityKind = "ANSWER"   // A person's answer.
+	PenTestActivityKindFinding  PenTestActivityKind = "FINDING"  // A finding was recorded.
+	PenTestActivityKindApproval PenTestActivityKind = "APPROVAL" // An approval was asked for or decided. PenTestPendingApproval.activitySeq names the entry that asked.
+	PenTestActivityKindError    PenTestActivityKind = "ERROR"    // Something failed.
+	PenTestActivityKindSteering PenTestActivityKind = "STEERING" // A person steered the engagement, or withdrew an instruction.
+)
+
+// PenTestActorRole represents who an activity entry is from.
+type PenTestActorRole string
+
+// Who an activity entry is from.
+const (
+	PenTestActorRoleUnknown      PenTestActorRole = "UNKNOWN"      // A role this server does not know.
+	PenTestActorRoleOrchestrator PenTestActorRole = "ORCHESTRATOR" // The part of the engine that plans and hands out work.
+	PenTestActorRoleWorker       PenTestActorRole = "WORKER"       // An agent that does one work item.
+	PenTestActorRoleOperator     PenTestActorRole = "OPERATOR"     // A person.
+	PenTestActorRoleSystem       PenTestActorRole = "SYSTEM"       // The engine itself.
+)
+
+// PenTestAffectedKind represents what kind of thing a finding is about.
+type PenTestAffectedKind string
+
+// What kind of thing a finding is about.
+const (
+	PenTestAffectedKindOther PenTestAffectedKind = "OTHER" // Anything else.
+	PenTestAffectedKindHost  PenTestAffectedKind = "HOST"  // A hostname or an address, with a port when the engine names one.
+	PenTestAffectedKindUrl   PenTestAffectedKind = "URL"   // A URL.
+)
+
+// PenTestApprovalDecision represents a person's decision on a waiting action.
+type PenTestApprovalDecision string
+
+// A person's decision on a waiting action.
+const (
+	PenTestApprovalDecisionAllow PenTestApprovalDecision = "ALLOW" // Let the action run.
+	PenTestApprovalDecisionDeny  PenTestApprovalDecision = "DENY"  // Refuse it.
+)
+
+// PenTestApprovalKind represents why an action waits for a person.
+type PenTestApprovalKind string
+
+// Why an action waits for a person.
+const (
+	PenTestApprovalKindUnknown     PenTestApprovalKind = "UNKNOWN"     // A kind this server does not know.
+	PenTestApprovalKindToolCall    PenTestApprovalKind = "TOOL_CALL"   // A tool call that a rule or a reviewing model sent to a person.
+	PenTestApprovalKindTarget      PenTestApprovalKind = "TARGET"      // The engine wants to contact a destination that was not approved. Only one inside the targets can be allowed.
+	PenTestApprovalKindPersistence PenTestApprovalKind = "PERSISTENCE" // An action that keeps something on the instance for later work.
+)
+
+// PenTestApprovalTimeoutAction represents what the engine decides on its own when nobody does.
+type PenTestApprovalTimeoutAction string
+
+// What the engine decides on its own when nobody does.
+const (
+	PenTestApprovalTimeoutActionUnknown PenTestApprovalTimeoutAction = "UNKNOWN" // Not reported, or an action this server does not know.
+	PenTestApprovalTimeoutActionAllow   PenTestApprovalTimeoutAction = "ALLOW"   // The action is allowed.
+	PenTestApprovalTimeoutActionDeny    PenTestApprovalTimeoutAction = "DENY"    // The action is denied.
+)
+
+// PenTestAttentionReason represents why an engagement needs a person.
+type PenTestAttentionReason string
+
+// Why an engagement needs a person.
+const (
+	PenTestAttentionReasonUnknown                 PenTestAttentionReason = "UNKNOWN"                   // A reason this server does not know.
+	PenTestAttentionReasonApprovalPending         PenTestAttentionReason = "APPROVAL_PENDING"          // An action waits for a decision (penTestPendingApprovals).
+	PenTestAttentionReasonQuestionOpen            PenTestAttentionReason = "QUESTION_OPEN"             // The engine asked a question (penTestOperatorQuestions).
+	PenTestAttentionReasonEngineStalled           PenTestAttentionReason = "ENGINE_STALLED"            // The engine gave up. RETRY, or an answer to an open question, starts it again.
+	PenTestAttentionReasonEngineRetrying          PenTestAttentionReason = "ENGINE_RETRYING"           // The engine failed and tries again at retryAt. Nothing is needed yet.
+	PenTestAttentionReasonNoModel                 PenTestAttentionReason = "NO_MODEL"                  // The engine has no language model, so the engagement does no work.
+	PenTestAttentionReasonApprovalsNotEnforced    PenTestAttentionReason = "APPROVALS_NOT_ENFORCED"    // The engagement no longer asks a person before it acts. It cannot be resumed, retried or answered; it can be stopped.
+	PenTestAttentionReasonModelCredentialsRefused PenTestAttentionReason = "MODEL_CREDENTIALS_REFUSED" // The model provider refused the credentials the engine uses. An operator of the platform has to fix them; an engagement that failed for this reason must be started again.
+)
+
+// PenTestCapability represents something an engagement's instance can do.
+type PenTestCapability string
+
+// Something an engagement's instance can do.
+const (
+	PenTestCapabilityPause             PenTestCapability = "PAUSE"              // controlPenTestEngagement with PAUSE.
+	PenTestCapabilityResume            PenTestCapability = "RESUME"             // controlPenTestEngagement with RESUME.
+	PenTestCapabilityStop              PenTestCapability = "STOP"               // The engine itself can end an engagement early. stopPenTestEngagement does not need it.
+	PenTestCapabilityExtend            PenTestCapability = "EXTEND"             // Running time can be added. This API does not offer it yet.
+	PenTestCapabilityRetry             PenTestCapability = "RETRY"              // controlPenTestEngagement with RETRY.
+	PenTestCapabilityApprovals         PenTestCapability = "APPROVALS"          // penTestPendingApprovals and decidePenTestApproval.
+	PenTestCapabilityOperatorQuestions PenTestCapability = "OPERATOR_QUESTIONS" // penTestOperatorQuestions and answerPenTestOperatorQuestion.
+	PenTestCapabilityLiveView          PenTestCapability = "LIVE_VIEW"          // penTestLiveView.
+	PenTestCapabilityScreenshots       PenTestCapability = "SCREENSHOTS"        // penTestLiveViewFrame.
+	PenTestCapabilityFindingDetail     PenTestCapability = "FINDING_DETAIL"     // penTestFinding.
+	PenTestCapabilityObjectives        PenTestCapability = "OBJECTIVES"         // penTestObjectives.
+	PenTestCapabilityPublish           PenTestCapability = "PUBLISH"            // Findings are published to the result space. PenTestStatus.publication reports it.
+	PenTestCapabilityContext           PenTestCapability = "CONTEXT"            // What is already known about the targets is handed to the engine.
+	PenTestCapabilityContextLookup     PenTestCapability = "CONTEXT_LOOKUP"     // The engine can look up what Mondoo knows about a target while it works.
+	PenTestCapabilityEngagementRecord  PenTestCapability = "ENGAGEMENT_RECORD"  // The instance leaves a record behind (penTestRecord).
+	PenTestCapabilityPriorResults      PenTestCapability = "PRIOR_RESULTS"      // Results of earlier engagements are handed over.
+	PenTestCapabilityRetestIdentity    PenTestCapability = "RETEST_IDENTITY"    // A finding that proves a known one is published as that finding.
+	PenTestCapabilityWatch             PenTestCapability = "WATCH"              // The instance reports changes as they happen. PenTestEngagement.liveUpdates says whether a client can follow them.
+	PenTestCapabilitySteerFocus        PenTestCapability = "STEER_FOCUS"        // steerPenTestEngagement with FOCUS.
+	PenTestCapabilitySteerAvoid        PenTestCapability = "STEER_AVOID"        // steerPenTestEngagement with AVOID.
+	PenTestCapabilityApprovalDenyOnly  PenTestCapability = "APPROVAL_DENY_ONLY" // The instance itself says which approvals can only be denied. Without it, PenTestPendingApproval.denyOnly only knows about destinations outside the targets.
+	PenTestCapabilityActivityLinks     PenTestCapability = "ACTIVITY_LINKS"     // The instance says where things are in the activity: callId, callPart, activitySeq, provenByThreadIds, and threadId of an approval and a finding. Without it they are never set.
+	PenTestCapabilityPassiveRecon      PenTestCapability = "PASSIVE_RECON"      // The engine can look up what a company exposes without contacting it. This API does not offer it.
+)
+
+// PenTestCollectionFailureReason represents why the results of an ended engagement are not dealt with.
+type PenTestCollectionFailureReason string
+
+// Why the results of an ended engagement are not dealt with.
+const (
+	PenTestCollectionFailureReasonUnknown              PenTestCollectionFailureReason = "UNKNOWN"                // A reason this server does not know.
+	PenTestCollectionFailureReasonResultsNotStored     PenTestCollectionFailureReason = "RESULTS_NOT_STORED"     // The record or the findings could not be stored here. They can be lost.
+	PenTestCollectionFailureReasonFindingsNotPublished PenTestCollectionFailureReason = "FINDINGS_NOT_PUBLISHED" // The results are stored, but the instance did not publish the findings to the result space.
+	PenTestCollectionFailureReasonRetestsNotApplied    PenTestCollectionFailureReason = "RETESTS_NOT_APPLIED"    // Not reported: this server closes no finding by itself, see decidePenTestRetestClose.
+	PenTestCollectionFailureReasonInstanceNotDeleted   PenTestCollectionFailureReason = "INSTANCE_NOT_DELETED"   // The results are stored. Only the instance could not be deleted.
+)
+
+// PenTestControlAction represents what controlPenTestEngagement does.
+type PenTestControlAction string
+
+// What controlPenTestEngagement does.
+const (
+	PenTestControlActionPause  PenTestControlAction = "PAUSE"  // Stops the engine's work until it is resumed. Needs PAUSE.
+	PenTestControlActionResume PenTestControlAction = "RESUME" // Continues a paused engagement. Needs RESUME.
+	PenTestControlActionRetry  PenTestControlAction = "RETRY"  // Makes the engine try again after it gave up (ENGINE_STALLED). Needs RETRY.
+)
+
+// PenTestCoverageState represents the outcome of testing one surface for one risk area.
+type PenTestCoverageState string
+
+// The outcome of testing one surface for one risk area.
+const (
+	PenTestCoverageStateUnknown         PenTestCoverageState = "UNKNOWN"          // A state this server does not know.
+	PenTestCoverageStateFindingReported PenTestCoverageState = "FINDING_REPORTED" // A weakness was found and reported.
+	PenTestCoverageStateNoIssueFound    PenTestCoverageState = "NO_ISSUE_FOUND"   // Tested, and nothing was found.
+	PenTestCoverageStateRuledOut        PenTestCoverageState = "RULED_OUT"        // Ruled out by reasoning. note says why.
+	PenTestCoverageStateNotApplicable   PenTestCoverageState = "NOT_APPLICABLE"   // The risk area does not apply to the surface.
+	PenTestCoverageStateNeedsFollowUp   PenTestCoverageState = "NEEDS_FOLLOW_UP"  // Started and not finished.
+)
+
+// PenTestDenyOnlyReason represents why an approval can only be denied.
+type PenTestDenyOnlyReason string
+
+// Why an approval can only be denied.
+const (
+	PenTestDenyOnlyReasonUnknown                PenTestDenyOnlyReason = "UNKNOWN"                  // A reason this server does not know. It can still only be denied.
+	PenTestDenyOnlyReasonOutsideTargets         PenTestDenyOnlyReason = "OUTSIDE_TARGETS"          // The destination is not inside the engagement's targets.
+	PenTestDenyOnlyReasonAddressNotAllowed      PenTestDenyOnlyReason = "ADDRESS_NOT_ALLOWED"      // The destination is a target, but it resolved to an address that is not tested, for example a private one.
+	PenTestDenyOnlyReasonDestinationNotRecorded PenTestDenyOnlyReason = "DESTINATION_NOT_RECORDED" // The engine did not record which destination it asks for.
+	PenTestDenyOnlyReasonEngagementStopped      PenTestDenyOnlyReason = "ENGAGEMENT_STOPPED"       // The engagement was stopped, so nothing waits for the answer.
+	PenTestDenyOnlyReasonNoTargets              PenTestDenyOnlyReason = "NO_TARGETS"               // The engagement has no targets, so nothing can be allowed.
+)
+
+// PenTestEndReason represents why an engagement ended or failed.
+type PenTestEndReason string
+
+// Why an engagement ended or failed.
+const (
+	PenTestEndReasonUnknown            PenTestEndReason = "UNKNOWN"             // A reason this server does not know.
+	PenTestEndReasonCompleted          PenTestEndReason = "COMPLETED"           // The engine finished.
+	PenTestEndReasonStopped            PenTestEndReason = "STOPPED"             // A person stopped it. Its results are only stored when somebody asks for them, see collectPenTestResults.
+	PenTestEndReasonHalted             PenTestEndReason = "HALTED"              // Pen tests were halted for the organization or for everybody. Its results are only stored when somebody asks for them, see collectPenTestResults.
+	PenTestEndReasonDurationLimit      PenTestEndReason = "DURATION_LIMIT"      // It ran as long as it was allowed to, or used up its model budget. PenTestEngagement.resultsState says whether its results have to be asked for.
+	PenTestEndReasonRefusedTraffic     PenTestEndReason = "REFUSED_TRAFFIC"     // It tried to reach destinations outside its targets too often. Its host is kept, switched off, as evidence, and its results cannot be collected.
+	PenTestEndReasonProvisioningFailed PenTestEndReason = "PROVISIONING_FAILED" // Its instance could not be created.
+	PenTestEndReasonInstanceLost       PenTestEndReason = "INSTANCE_LOST"       // Its instance stopped answering.
+	PenTestEndReasonEngineFailed       PenTestEndReason = "ENGINE_FAILED"       // The engine failed.
+)
+
+// PenTestEngagementState represents where an engagement is. PenTestRunState says what its engine does.
+type PenTestEngagementState string
+
+// Where an engagement is. PenTestRunState says what its engine does.
+const (
+	PenTestEngagementStateUnknown      PenTestEngagementState = "UNKNOWN"      // A state this server does not know.
+	PenTestEngagementStateRequested    PenTestEngagementState = "REQUESTED"    // Recorded, nothing started.
+	PenTestEngagementStateProvisioning PenTestEngagementState = "PROVISIONING" // Its instance is being created.
+	PenTestEngagementStateRunning      PenTestEngagementState = "RUNNING"      // Its instance runs. See PenTestStatus.runState.
+	PenTestEngagementStateStopping     PenTestEngagementState = "STOPPING"     // It is being cut off: its network, and after a stop or a halt its host too. PenTestEngagement.cutoff says what is confirmed.
+	PenTestEngagementStateEnded        PenTestEngagementState = "ENDED"        // Over, without network to the targets. Its host is kept until its results are stored, and is switched off after a stop or a halt. PenTestEngagement.resultsState says whether a person has to ask for the results.
+	PenTestEngagementStateReleased     PenTestEngagementState = "RELEASED"     // Over, and its instance is deleted.
+	PenTestEngagementStateFailed       PenTestEngagementState = "FAILED"       // Its instance could not be created, or was lost. endReason says which.
+)
+
+// PenTestEvidenceKind represents what a piece of evidence is.
+type PenTestEvidenceKind string
+
+// What a piece of evidence is.
+const (
+	PenTestEvidenceKindOther           PenTestEvidenceKind = "OTHER"            // Anything else.
+	PenTestEvidenceKindRequestResponse PenTestEvidenceKind = "REQUEST_RESPONSE" // A captured request and its response.
+	PenTestEvidenceKindScreenshot      PenTestEvidenceKind = "SCREENSHOT"       // A screenshot. The picture is not served here.
+	PenTestEvidenceKindText            PenTestEvidenceKind = "TEXT"             // Text.
+)
+
+// PenTestFindingPublicationState represents whether a finding of an engagement is in its result space.
+type PenTestFindingPublicationState string
+
+// Whether a finding of an engagement is in its result space.
+const (
+	PenTestFindingPublicationStateUnknown   PenTestFindingPublicationState = "UNKNOWN"   // A state this server does not know.
+	PenTestFindingPublicationStatePending   PenTestFindingPublicationState = "PENDING"   // Not decided yet. Findings are published when the engagement has ended.
+	PenTestFindingPublicationStatePublished PenTestFindingPublicationState = "PUBLISHED" // In the result space.
+	PenTestFindingPublicationStateWithheld  PenTestFindingPublicationState = "WITHHELD"  // Left out. It is in the engagement's results only, and goes when the engagement is deleted.
+)
+
+// PenTestFindingStatus represents where a finding stands in its engagement. Triage in the result space does not change it.
+type PenTestFindingStatus string
+
+// Where a finding stands in its engagement. Triage in the result space does not change it.
+const (
+	PenTestFindingStatusOther         PenTestFindingStatus = "OTHER"          // Any other status, for example a duplicate. engineStatus has the engine's word.
+	PenTestFindingStatusOpen          PenTestFindingStatus = "OPEN"           // Recorded and not yet confirmed or dismissed.
+	PenTestFindingStatusVerified      PenTestFindingStatus = "VERIFIED"       // Confirmed.
+	PenTestFindingStatusFalsePositive PenTestFindingStatus = "FALSE_POSITIVE" // Dismissed as not a vulnerability.
+	PenTestFindingStatusFixed         PenTestFindingStatus = "FIXED"          // Fixed on the target.
+)
+
+// PenTestFindingWithheldReason represents why a finding was not published to the result space.
+type PenTestFindingWithheldReason string
+
+// Why a finding was not published to the result space.
+const (
+	PenTestFindingWithheldReasonUnknown     PenTestFindingWithheldReason = "UNKNOWN"      // A reason this server does not know.
+	PenTestFindingWithheldReasonNotVerified PenTestFindingWithheldReason = "NOT_VERIFIED" // The engine did not verify it, for example because the engagement ended first. It is a claim without proof.
+	PenTestFindingWithheldReasonDismissed   PenTestFindingWithheldReason = "DISMISSED"    // It was judged a false positive, a duplicate, or not worth reporting.
+	PenTestFindingWithheldReasonNoHost      PenTestFindingWithheldReason = "NO_HOST"      // It names no host or address that the platform could attach it to.
+	PenTestFindingWithheldReasonOther       PenTestFindingWithheldReason = "OTHER"        // Another reason.
+)
+
+// PenTestInboxKind represents what a person is asked for. New kinds can be added: show an item of a kind the client does not know by its title.
+type PenTestInboxKind string
+
+// What a person is asked for. New kinds can be added: show an item of a kind the client does not know by its title.
+const (
+	PenTestInboxKindUnknown     PenTestInboxKind = "UNKNOWN"      // A kind this server does not know. Refused as input.
+	PenTestInboxKindApproval    PenTestInboxKind = "APPROVAL"     // An action waits. Decide it with decidePenTestApproval.
+	PenTestInboxKindQuestion    PenTestInboxKind = "QUESTION"     // The engine asked a question. Answer it with answerPenTestOperatorQuestion.
+	PenTestInboxKindRetestClose PenTestInboxKind = "RETEST_CLOSE" // A retest proposes to close a finding. Decide it with decidePenTestRetestClose.
+	PenTestInboxKindLesson      PenTestInboxKind = "LESSON"       // An engine proposed a lesson for later pen tests. Decide it with decidePenTestLesson.
+)
+
+// PenTestLessonDecision represents what to do with a lesson.
+type PenTestLessonDecision string
+
+// What to do with a lesson.
+const (
+	PenTestLessonDecisionApprove PenTestLessonDecision = "APPROVE" // Give it to later engagements of the organization.
+	PenTestLessonDecisionReject  PenTestLessonDecision = "REJECT"  // Never use it.
+)
+
+// PenTestLessonKind represents what kind of advice a lesson is.
+type PenTestLessonKind string
+
+// What kind of advice a lesson is.
+const (
+	PenTestLessonKindUnknown  PenTestLessonKind = "UNKNOWN"  // A kind this server does not know.
+	PenTestLessonKindPositive PenTestLessonKind = "POSITIVE" // Something that worked.
+	PenTestLessonKindNegative PenTestLessonKind = "NEGATIVE" // Something that did not work.
+	PenTestLessonKindCaution  PenTestLessonKind = "CAUTION"  // Something to be careful with.
+)
+
+// PenTestLessonState represents whether a lesson is used.
+type PenTestLessonState string
+
+// Whether a lesson is used.
+const (
+	PenTestLessonStateUnknown  PenTestLessonState = "UNKNOWN"  // A state this server does not know.
+	PenTestLessonStateProposed PenTestLessonState = "PROPOSED" // Proposed by an engine. Not used until a person approves it.
+	PenTestLessonStateApproved PenTestLessonState = "APPROVED" // Given to later engagements of the organization that test what it is for, see PenTestLesson.domains.
+	PenTestLessonStateRejected PenTestLessonState = "REJECTED" // Never used, also when it is proposed again.
+)
+
+// PenTestLiveViewState represents whether the live view records.
+type PenTestLiveViewState string
+
+// Whether the live view records.
+const (
+	PenTestLiveViewStateUnknown    PenTestLiveViewState = "UNKNOWN"    // A state this server does not know.
+	PenTestLiveViewStateDisabled   PenTestLiveViewState = "DISABLED"   // The engine runs without a browser now.
+	PenTestLiveViewStateConnecting PenTestLiveViewState = "CONNECTING" // The instance is connecting to the browser.
+	PenTestLiveViewStateStreaming  PenTestLiveViewState = "STREAMING"  // Frames are recorded while the browser shows something.
+)
+
+// PenTestObjectiveOrigin represents where an objective comes from.
+type PenTestObjectiveOrigin string
+
+// Where an objective comes from.
+const (
+	PenTestObjectiveOriginUnknown    PenTestObjectiveOrigin = "UNKNOWN"    // An origin this server does not know, or one the engine does not report.
+	PenTestObjectiveOriginEngagement PenTestObjectiveOrigin = "ENGAGEMENT" // What the engagement was started with, or the engine's own planning.
+	PenTestObjectiveOriginSteering   PenTestObjectiveOrigin = "STEERING"   // A person, with steerPenTestEngagement, while the engagement ran.
+)
+
+// PenTestObjectiveState represents how far an objective is.
+type PenTestObjectiveState string
+
+// How far an objective is.
+const (
+	PenTestObjectiveStateUnknown    PenTestObjectiveState = "UNKNOWN"     // A state this server does not know.
+	PenTestObjectiveStatePending    PenTestObjectiveState = "PENDING"     // Not met yet, and not known to be worked on.
+	PenTestObjectiveStateInProgress PenTestObjectiveState = "IN_PROGRESS" // The engine works on it now.
+	PenTestObjectiveStateMet        PenTestObjectiveState = "MET"         // Shown, with evidence.
+	PenTestObjectiveStateNotMet     PenTestObjectiveState = "NOT_MET"     // The engagement ended without meeting it.
+	PenTestObjectiveStateWaived     PenTestObjectiveState = "WAIVED"      // A person settled it without evidence.
+)
+
+// PenTestRecordPart represents a part of a record.
+type PenTestRecordPart string
+
+// A part of a record.
+const (
+	PenTestRecordPartUnknown           PenTestRecordPart = "UNKNOWN"            // A part this server does not know.
+	PenTestRecordPartVerdicts          PenTestRecordPart = "VERDICTS"           // PenTestRecord.verdicts.
+	PenTestRecordPartVerdictFindings   PenTestRecordPart = "VERDICT_FINDINGS"   // PenTestVerdict.findingIds.
+	PenTestRecordPartCoverage          PenTestRecordPart = "COVERAGE"           // PenTestRecord.coverage.
+	PenTestRecordPartLessons           PenTestRecordPart = "LESSONS"            // The lessons the engagement proposed. See penTestLessons.
+	PenTestRecordPartApprovals         PenTestRecordPart = "APPROVALS"          // PenTestMetrics.approvalsAsked and approvalsDenied.
+	PenTestRecordPartOperatorQuestions PenTestRecordPart = "OPERATOR_QUESTIONS" // PenTestMetrics.operatorQuestions.
+	PenTestRecordPartFindings          PenTestRecordPart = "FINDINGS"           // PenTestMetrics.findingCount.
+	PenTestRecordPartRecon             PenTestRecordPart = "RECON"              // What a passive look at a company found. This API starts no such engagement.
+	PenTestRecordPartScans             PenTestRecordPart = "SCANS"              // The engagement's active scans, which this API does not return.
+)
+
+// PenTestResultsCollection represents whether the results of an engagement can be asked for with collectPenTestResults.
+type PenTestResultsCollection string
+
+// Whether the results of an engagement can be asked for with collectPenTestResults.
+const (
+	PenTestResultsCollectionUnknown     PenTestResultsCollection = "UNKNOWN"      // Not known now: the pen test service does not answer, or gave a reason this server does not know.
+	PenTestResultsCollectionPossible    PenTestResultsCollection = "POSSIBLE"     // They can be asked for.
+	PenTestResultsCollectionAutomatic   PenTestResultsCollection = "AUTOMATIC"    // Not needed: the engagement ended by itself and is being collected. Asking is accepted, and only makes this server look at once.
+	PenTestResultsCollectionNotEnded    PenTestResultsCollection = "NOT_ENDED"    // The engagement has not ended. Stop it first.
+	PenTestResultsCollectionCuttingOff  PenTestResultsCollection = "CUTTING_OFF"  // Refused until it is confirmed that the engagement is cut off, which usually takes less than a minute. See cutoff.
+	PenTestResultsCollectionHalted      PenTestResultsCollection = "HALTED"       // Refused while pen tests are halted, see penTestHalt.
+	PenTestResultsCollectionInProgress  PenTestResultsCollection = "IN_PROGRESS"  // Somebody asked for them already. Asking again gives the host more time.
+	PenTestResultsCollectionDone        PenTestResultsCollection = "DONE"         // They are stored.
+	PenTestResultsCollectionNothingLeft PenTestResultsCollection = "NOTHING_LEFT" // There are none, see resultsNotAvailableReason.
+)
+
+// PenTestResultsNotAvailableReason represents why the results of an engagement cannot be collected. An engagement that was discarded is deleted and is not returned at all.
+type PenTestResultsNotAvailableReason string
+
+// Why the results of an engagement cannot be collected. An engagement that was discarded is deleted and is not returned at all.
+const (
+	PenTestResultsNotAvailableReasonUnknown        PenTestResultsNotAvailableReason = "UNKNOWN"          // A reason this server does not know.
+	PenTestResultsNotAvailableReasonNeverRan       PenTestResultsNotAvailableReason = "NEVER_RAN"        // The engagement ended before it did anything.
+	PenTestResultsNotAvailableReasonKeptAsEvidence PenTestResultsNotAvailableReason = "KEPT_AS_EVIDENCE" // The engagement tried to reach what is not its target. Its host is kept, switched off, as evidence until the engagement is deleted with discard.
+	PenTestResultsNotAvailableReasonInstanceGone   PenTestResultsNotAvailableReason = "INSTANCE_GONE"    // Its instance was lost, or had to be deleted to stop it, and the results with it.
+)
+
+// PenTestResultsState represents where the results of an engagement are.
+type PenTestResultsState string
+
+// Where the results of an engagement are.
+const (
+	PenTestResultsStateUnknown      PenTestResultsState = "UNKNOWN"       // A state this server does not know.
+	PenTestResultsStatePending      PenTestResultsState = "PENDING"       // Not stored yet, and nobody has to do anything: the engagement is not over, or it ended by itself and is being collected.
+	PenTestResultsStateStored       PenTestResultsState = "STORED"        // Stored. They can be read, also when the instance is gone.
+	PenTestResultsStateNotCollected PenTestResultsState = "NOT_COLLECTED" // The engagement was stopped or halted, and the results are on its switched-off host. They are not stored unless a person asks for them with collectPenTestResults, or discards them with deletePenTestEngagement.
+	PenTestResultsStateCollecting   PenTestResultsState = "COLLECTING"    // A person asked for them. The host is starting, or is being read.
+	PenTestResultsStateFailed       PenTestResultsState = "FAILED"        // The engagement ended by itself, and its results could not be stored. It is tried again. collectionFailureReason can say more.
+	PenTestResultsStateNotAvailable PenTestResultsState = "NOT_AVAILABLE" // There is nothing to collect: the engagement never ran, its host was lost or deleted, or it ended for REFUSED_TRAFFIC and its host is kept as evidence until the engagement is deleted with discard.
+)
+
+// PenTestRetestCloseDecision represents what to do with a proposed close.
+type PenTestRetestCloseDecision string
+
+// What to do with a proposed close.
+const (
+	PenTestRetestCloseDecisionConfirm PenTestRetestCloseDecision = "CONFIRM" // Close the finding as fixed.
+	PenTestRetestCloseDecisionDecline PenTestRetestCloseDecision = "DECLINE" // Leave the finding open.
+)
+
+// PenTestRetestCloseState represents what became of the proposal to close a finding that was checked again.
+type PenTestRetestCloseState string
+
+// What became of the proposal to close a finding that was checked again.
+const (
+	PenTestRetestCloseStateUnknown   PenTestRetestCloseState = "UNKNOWN"   // A state this server does not know.
+	PenTestRetestCloseStateNone      PenTestRetestCloseState = "NONE"      // No close is proposed. Only the verdicts NOT_REPRODUCED and NOT_CONFIRMED propose one.
+	PenTestRetestCloseStatePending   PenTestRetestCloseState = "PENDING"   // The finding was not confirmed or not reproduced, see verdict. It is open until a person decides.
+	PenTestRetestCloseStateConfirmed PenTestRetestCloseState = "CONFIRMED" // A person confirmed. The finding is closed.
+	PenTestRetestCloseStateDeclined  PenTestRetestCloseState = "DECLINED"  // A person declined. The finding was left open.
+)
+
+// PenTestRunEndReason represents why the engine ended an engagement.
+type PenTestRunEndReason string
+
+// Why the engine ended an engagement.
+const (
+	PenTestRunEndReasonUnknown   PenTestRunEndReason = "UNKNOWN"   // A reason this server does not know.
+	PenTestRunEndReasonCompleted PenTestRunEndReason = "COMPLETED" // The engine judged the objectives met or settled.
+	PenTestRunEndReasonFailed    PenTestRunEndReason = "FAILED"    // The engine could not go on.
+	PenTestRunEndReasonTimedOut  PenTestRunEndReason = "TIMED_OUT" // The deadline was reached or the model budget ran out.
+	PenTestRunEndReasonStopped   PenTestRunEndReason = "STOPPED"   // A person stopped the engagement.
+)
+
+// PenTestRunState represents what the engine does with an engagement.
+type PenTestRunState string
+
+// What the engine does with an engagement.
+const (
+	PenTestRunStateUnknown  PenTestRunState = "UNKNOWN"   // A state this server does not know.
+	PenTestRunStateCreated  PenTestRunState = "CREATED"   // Exists and has not started working.
+	PenTestRunStateRunning  PenTestRunState = "RUNNING"   // The engine works on it.
+	PenTestRunStatePaused   PenTestRunState = "PAUSED"    // Paused. It can be resumed.
+	PenTestRunStateDone     PenTestRunState = "DONE"      // The engine finished.
+	PenTestRunStateFailed   PenTestRunState = "FAILED"    // The engine could not go on.
+	PenTestRunStateQueued   PenTestRunState = "QUEUED"    // Held back by the engine until other work ends.
+	PenTestRunStateTimedOut PenTestRunState = "TIMED_OUT" // Ended at its deadline or when its model budget ran out.
+	PenTestRunStateStopped  PenTestRunState = "STOPPED"   // A person stopped it. It does no more work and cannot be resumed.
+)
+
+// PenTestSeverity represents how severe a pen test finding is.
+type PenTestSeverity string
+
+// How severe a pen test finding is.
+const (
+	PenTestSeverityUnknown  PenTestSeverity = "UNKNOWN" // Not rated, or a severity this server does not know. Refused as a filter.
+	PenTestSeverityLow      PenTestSeverity = "LOW"
+	PenTestSeverityMedium   PenTestSeverity = "MEDIUM"
+	PenTestSeverityHigh     PenTestSeverity = "HIGH"
+	PenTestSeverityCritical PenTestSeverity = "CRITICAL"
+)
+
+// PenTestSteeringEffect represents what became of an instruction.
+type PenTestSteeringEffect string
+
+// What became of an instruction.
+const (
+	PenTestSteeringEffectUnknown   PenTestSteeringEffect = "UNKNOWN"   // An effect this server does not know.
+	PenTestSteeringEffectObjective PenTestSteeringEffect = "OBJECTIVE" // It is an objective of the engagement, and the engine plans again now.
+	PenTestSteeringEffectAdvice    PenTestSteeringEffect = "ADVICE"    // It is advice the engine gets with its next planning round. Nothing enforces it.
+)
+
+// PenTestSteeringKind represents what an instruction asks of a running engagement.
+type PenTestSteeringKind string
+
+// What an instruction asks of a running engagement.
+const (
+	PenTestSteeringKindUnknown PenTestSteeringKind = "UNKNOWN" // A kind this server does not know. It cannot be given.
+	PenTestSteeringKindFocus   PenTestSteeringKind = "FOCUS"   // Work on this too. The rest of the work goes on. Needs STEER_FOCUS.
+	PenTestSteeringKindAvoid   PenTestSteeringKind = "AVOID"   // Leave this alone. It is advice that the engine is told to follow from its next planning round, and not a barrier: nothing enforces it, and work that already runs does not see it. Needs STEER_AVOID.
+)
+
+// PenTestTargetKind represents how a target names what may be tested.
+type PenTestTargetKind string
+
+// How a target names what may be tested.
+const (
+	PenTestTargetKindUnknown              PenTestTargetKind = "UNKNOWN"                // A kind this server does not know. Refused as input.
+	PenTestTargetKindDomain               PenTestTargetKind = "DOMAIN"                 // Exactly one hostname, e.g. shop.example.com.
+	PenTestTargetKindDomainWithSubdomains PenTestTargetKind = "DOMAIN_WITH_SUBDOMAINS" // A registrable domain and every name beneath it, e.g. example.com.
+	PenTestTargetKindIp                   PenTestTargetKind = "IP"                     // One IPv4 or IPv6 address.
+	PenTestTargetKindCidr                 PenTestTargetKind = "CIDR"                   // An address range, e.g. 192.0.2.0/28.
+)
+
+// PenTestToolCallPart represents which side of a tool call an activity entry is.
+type PenTestToolCallPart string
+
+// Which side of a tool call an activity entry is.
+const (
+	PenTestToolCallPartUnknown PenTestToolCallPart = "UNKNOWN" // A value this server does not know.
+	PenTestToolCallPartRequest PenTestToolCallPart = "REQUEST" // The call and its input.
+	PenTestToolCallPartResult  PenTestToolCallPart = "RESULT"  // What the call returned. A failed call's result has the kind ERROR.
+)
+
+// PenTestVerdictResult represents what an engagement found out about a known finding.
+type PenTestVerdictResult string
+
+// What an engagement found out about a known finding.
+const (
+	PenTestVerdictResultUnknown       PenTestVerdictResult = "UNKNOWN"        // Not settled: the check was not finished or cannot be judged, a person settled it without proof, the engagement had not ended, or a verdict this server does not know.
+	PenTestVerdictResultConfirmed     PenTestVerdictResult = "CONFIRMED"      // Proved exploitable.
+	PenTestVerdictResultNotReproduced PenTestVerdictResult = "NOT_REPRODUCED" // Tried, and could not be reproduced.
+	PenTestVerdictResultNotAttempted  PenTestVerdictResult = "NOT_ATTEMPTED"  // The engine recorded no work on it, so nothing is known about it.
+	PenTestVerdictResultNotConfirmed  PenTestVerdictResult = "NOT_CONFIRMED"  // Worked on to the end without proof. A sign that it is fixed, not a proof of it.
+)
+
+// PenTestWarningCode represents what a PenTestWarning is about.
+type PenTestWarningCode string
+
+// What a PenTestWarning is about.
+const (
+	PenTestWarningCodeUnknown                    PenTestWarningCode = "UNKNOWN"                      // A code this server does not know. Show the message.
+	PenTestWarningCodeNoModelConfigured          PenTestWarningCode = "NO_MODEL_CONFIGURED"          // The engine has no language model: the engagement does no work.
+	PenTestWarningCodeUnreviewedActionsAllowed   PenTestWarningCode = "UNREVIEWED_ACTIONS_ALLOWED"   // An action that no rule covers runs without review.
+	PenTestWarningCodeSettingsUnreadable         PenTestWarningCode = "SETTINGS_UNREADABLE"          // The engine's settings could not be read, so other warnings may be missing.
+	PenTestWarningCodeScannerUnreachable         PenTestWarningCode = "SCANNER_UNREACHABLE"          // The scanner does not answer. No active scan starts until it does.
+	PenTestWarningCodeScannerProfilesUnavailable PenTestWarningCode = "SCANNER_PROFILES_UNAVAILABLE" // The scanner cannot run some of its profiles. PenTestWarning.subjects names them.
+	PenTestWarningCodeScannerOutdated            PenTestWarningCode = "SCANNER_OUTDATED"             // The scanner cannot find a scan again when its start got no answer.
+	PenTestWarningCodeScannerScopeIncomplete     PenTestWarningCode = "SCANNER_SCOPE_INCOMPLETE"     // The scanner refuses some of the targets. PenTestWarning.subjects names them.
+	PenTestWarningCodeScannerScopeStale          PenTestWarningCode = "SCANNER_SCOPE_STALE"          // The scanner would accept something that is no target of the engagement. The instance refuses it all the same.
+	PenTestWarningCodeScannerThrottled           PenTestWarningCode = "SCANNER_THROTTLED"            // Packets of the scanner are dropped by the rate limit: a scan can be partial, or report a reachable target as unreachable.
 )
 
 // PlanActionKind represents what a plan does to one target. RFC-233 lets a plan pick among remediating a finding, mitigating it, and accepting it with an exception. Remediation and exception are built; mitigation is additive, and naming the axis now is what keeps it additive.
@@ -13044,6 +13583,7 @@ const (
 	UIPageAttackSurfaceAssetCategory    UIPage = "ATTACK_SURFACE_ASSET_CATEGORY"   // Attack surface asset category detail page (exposed hosts + checks).
 	UIPageSupplyChain                   UIPage = "SUPPLY_CHAIN"                    // Supply Chain view (organization- or space-scoped). One value for the whole view: the specific sub-route travels in the action's details.
 	UIPageCrypto                        UIPage = "CRYPTO"                          // Cryptography view (organization- or space-scoped). One value for the whole view: the specific sub-route travels in the action's details.
+	UIPagePenTest                       UIPage = "PEN_TEST"                        // Pen test pages (organization-scoped). One value for the whole view: the specific sub-route travels in the action's details.
 )
 
 // UnavailableFixReason represents why a fixed version the advisory names cannot be reached by an installed package.
